@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-metrics
+  namespace: kafka-infra
+data:
+  kafka-metrics-config.yaml: |
+    lowercaseOutputName: true
+    rules:
+      # Metriche KRaft (Controller)
+      - pattern: kafka.controller<type=(KafkaController|ControllerEventManager), name=(.+)><>(Value)
+        name: kafka_controller_$1_$2
+        type: GAUGE
+      - pattern: kafka.server<type=broker-metadata-metrics, name=(.+)><>(Value)
+        name: kafka_server_brokermetadatametrics_$1
+        type: GAUGE
+      # Metriche generiche Server e Network
+      - pattern: kafka.server<type=(.+), name=(.+), clientId=(.+), topic=(.+), partition=(.*)><>Value
+        name: kafka_server_$1_$2
+        type: GAUGE
+        labels:
+          clientId: "$3"
+          topic: "$4"
+          partition: "$5"
+      - pattern: kafka.server<type=(.+), name=(.+), clientId=(.+), brokerHost=(.+), brokerPort=(.+)><>Value
+        name: kafka_server_$1_$2
+        type: GAUGE
+        labels:
+          clientId: "$3"
+          broker: "$4:$5"
+      - pattern: kafka.network<type=(.+), name=(.+)><>Value
+        name: kafka_network_$1_$2
+        type: GAUGE

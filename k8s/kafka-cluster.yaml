@@ -1,0 +1,87 @@
+# ConfigMap per le metriche Prometheus
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-metrics
+  namespace: kafka-infra
+data:
+  kafka-metrics-config.yaml: |
+    lowercaseOutputName: true
+    rules:
+    - pattern: kafka.server<type=(.+)><>(.+)
+      name: kafka_server_$1_$2
+---
+# Kafka NodePool con Storage Persistente
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: broker-controller
+  namespace: kafka-infra
+  labels:
+    strimzi.io/cluster: marco-cluster
+spec:
+  replicas: 3
+  roles:
+    - broker
+    - controller
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: 10Gi
+        deleteClaim: false
+  resources:
+    requests:
+      memory: 1Gi
+      cpu: "500m"
+    limits:
+      memory: 2Gi
+      cpu: "1"
+---
+# Configurazione Cluster Kafka
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: marco-cluster
+  namespace: kafka-infra
+  annotations:
+    strimzi.io/node-pools: enabled
+spec:
+  kafka:
+    version: 4.2.0
+    metadataVersion: 3.7-IV4
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+      - name: tls
+        port: 9093
+        type: internal
+        tls: true
+    config:
+      offsets.topic.replication.factor: 3
+      transaction.state.log.replication.factor: 3
+      transaction.state.log.min.isr: 2
+      default.replication.factor: 3
+      min.insync.replicas: 2
+    metricsConfig:
+      type: jmxPrometheusExporter
+      valueFrom:
+        configMapKeyRef:
+          name: kafka-metrics
+          key: kafka-metrics-config.yaml
+  kafkaExporter:
+      topicRegex: ".*"
+      groupRegex: ".*"
+      template:
+        pod:
+          metadata:
+            annotations:
+              prometheus.io/scrape: "true"
+              prometheus.io/port: "9404"
+              prometheus.io/path: "/metrics"
+  entityOperator:
+    topicOperator: {}
+    userOperator: {}

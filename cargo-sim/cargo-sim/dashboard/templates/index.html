@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cargo Fleet Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d1117; color: #c9d1d9; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Header ── */
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #161b22; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+  header h1 { font-size: 16px; font-weight: 600; color: #e6edf3; letter-spacing: .3px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .stats-bar { display: flex; gap: 24px; margin-left: auto; }
+  .stat { font-size: 13px; color: #8b949e; }
+  .stat span { color: #e6edf3; font-weight: 600; }
+
+  /* ── Layout ── */
+  .main { display: flex; flex: 1; overflow: hidden; }
+  #map { flex: 1; z-index: 1; }
+  .sidebar { width: 340px; display: flex; flex-direction: column; background: #161b22; border-left: 1px solid #30363d; overflow: hidden; flex-shrink: 0; }
+
+  /* ── Sidebar tabs ── */
+  .tabs { display: flex; border-bottom: 1px solid #30363d; }
+  .tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; color: #8b949e; border-bottom: 2px solid transparent; transition: all .15s; }
+  .tab.active { color: #58a6ff; border-bottom-color: #58a6ff; }
+  .tab-content { display: none; flex-direction: column; overflow-y: auto; flex: 1; }
+  .tab-content.active { display: flex; }
+
+  /* ── Cards ── */
+  .card { padding: 10px 12px; border-bottom: 1px solid #21262d; font-size: 12px; }
+  .card:hover { background: #1c2128; }
+  .card-title { font-weight: 600; color: #e6edf3; font-size: 13px; margin-bottom: 4px; }
+  .card-sub { color: #8b949e; margin-top: 2px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 500; margin-left: 6px; }
+  .badge-low      { background: #1f3a1f; color: #3fb950; }
+  .badge-medium   { background: #2d2a1a; color: #d29922; }
+  .badge-high     { background: #3a1f1f; color: #f85149; }
+  .badge-critical { background: #5a0a0a; color: #ff7b7b; animation: blink .8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .badge-sev1 { background:#1a2a1a; color:#3fb950; }
+  .badge-sev2 { background:#2a2a1a; color:#d29922; }
+  .badge-sev3 { background:#2a1f1a; color:#e3842a; }
+  .badge-sev4 { background:#3a1a1a; color:#f85149; }
+  .badge-sev5 { background:#5a0a0a; color:#ff7b7b; animation: blink .8s infinite; }
+  .badge-underway { background:#1a2a3a; color:#58a6ff; }
+  .badge-docked   { background:#2a2a2a; color:#8b949e; }
+
+  .empty { padding: 20px; text-align: center; color: #484f58; font-size: 13px; }
+
+  /* ── Map attribution fix ── */
+  .leaflet-control-attribution { font-size: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dot"></div>
+  <h1>⚓ Cargo Fleet Monitor</h1>
+  <div class="stats-bar">
+    <div class="stat">Navi: <span id="stat-ships">0</span></div>
+    <div class="stat">Ordini: <span id="stat-orders">0</span></div>
+    <div class="stat">Disastri: <span id="stat-disasters">0</span></div>
+    <div class="stat">Assegnamenti: <span id="stat-assignments">0</span></div>
+  </div>
+</header>
+
+<div class="main">
+  <div id="map"></div>
+  <div class="sidebar">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('fleet')">🚢 Flotta</div>
+      <div class="tab" onclick="switchTab('orders')">📦 Ordini</div>
+      <div class="tab" onclick="switchTab('disasters')">⚠️ Disastri</div>
+      <div class="tab" onclick="switchTab('assignments')">🗺️ Assegnamenti</div>
+    </div>
+    <div class="tab-content active" id="tab-fleet">
+      <div class="empty" id="empty-fleet">In attesa dei dati...</div>
+    </div>
+    <div class="tab-content" id="tab-orders">
+      <div class="empty" id="empty-orders">In attesa degli ordini...</div>
+    </div>
+    <div class="tab-content" id="tab-disasters">
+      <div class="empty" id="empty-disasters">Nessun disastro attivo</div>
+    </div>
+    <div class="tab-content" id="tab-assignments">
+      <div class="empty" id="empty-assignments">Nessun assegnamento ancora</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Map setup ─────────────────────────────────────────────────────────────────
+const map = L.map('map', { center: [20, 10], zoom: 2, zoomControl: true });
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19
+}).addTo(map);
+
+const disasterIcon = L.divIcon({
+  className: '',
+  html: '<div style="font-size:18px;line-height:1;filter:drop-shadow(0 0 6px #f85149)">⚠️</div>',
+  iconSize: [22, 22], iconAnchor: [11, 11],
+});
+
+function makeShipIcon(headingDeg, docked) {
+  const color = docked ? '#8b949e' : '#58a6ff';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+    style="transform:rotate(${headingDeg}deg);display:block;filter:drop-shadow(0 0 3px ${color}88)">
+    <polygon points="12,2 18,20 12,16 6,20" fill="${color}" stroke="#0d1117" stroke-width="1.2"/>
+  </svg>`;
+  return L.divIcon({ className:'', html: svg, iconSize:[24,24], iconAnchor:[12,12] });
+}
+
+const shipMarkers    = {};
+const disasterCircles = {};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const ships     = {};
+const orders    = [];
+const disasters = [];
+const MAX_ORDERS    = 50;
+const MAX_DISASTERS = 30;
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['fleet','orders','disasters','assignments'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+function shipCardHTML(ship) {
+  const pos   = ship.position;
+  const cargo = ship.cargo;
+  const badge = `<span class="badge badge-${ship.status}">${ship.status}</span>`;
+  return `
+    <div class="card-title">${ship.name} ${badge}</div>
+    <div class="card-sub">${ship.origin} → ${ship.destination}</div>
+    <div class="card-sub">${pos.lat.toFixed(3)}°, ${pos.lon.toFixed(3)}° · ${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°</div>
+    <div class="card-sub">${cargo.type} · ${cargo.containers} ctr · ${(cargo.tons/1000).toFixed(1)}kt</div>
+  `;
+}
+
+// Full re-render (usato solo per snapshot iniziale)
+function renderFleet() {
+  const container = document.getElementById('tab-fleet');
+  const empty     = document.getElementById('empty-fleet');
+  const list      = Object.values(ships);
+  if (list.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+  list.sort((a,b) => a.name.localeCompare(b.name)).forEach(ship => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.cursor = 'pointer';
+    div.id = 'ship-card-' + ship.ship_id;
+    div.innerHTML = shipCardHTML(ship);
+    div.onclick = () => map.flyTo([ship.position.lat, ship.position.lon], 5);
+    container.appendChild(div);
+  });
+}
+
+// Aggiornamento incrementale: tocca solo la card della nave cambiata
+function updateShipCard(ship) {
+  const empty = document.getElementById('empty-fleet');
+  empty.style.display = 'none';
+  const cardId = 'ship-card-' + ship.ship_id;
+  let card = document.getElementById(cardId);
+  if (!card) {
+    // Nuova nave: crea e inserisce in ordine alfabetico
+    card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'pointer';
+    card.id = cardId;
+    const container = document.getElementById('tab-fleet');
+    const allCards = [...container.querySelectorAll('.card')];
+    const after = allCards.find(c => c.querySelector('.card-title') &&
+      c.querySelector('.card-title').textContent.trim() > ship.name);
+    container.insertBefore(card, after || null);
+  }
+  card.innerHTML = shipCardHTML(ship);
+  card.onclick = () => map.flyTo([ship.position.lat, ship.position.lon], 5);
+}
+
+function renderOrders() {
+  const container = document.getElementById('tab-orders');
+  const empty     = document.getElementById('empty-orders');
+  if (orders.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+
+  orders.forEach(o => {
+    const badge = `<span class="badge badge-${o.urgency}">${o.urgency}</span>`;
+    const handling = o.special_handling ? ` · 🔖 ${o.special_handling}` : '';
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-title">${o.company} ${badge}</div>
+      <div class="card-sub">${o.origin} → ${o.destination}</div>
+      <div class="card-sub">${o.cargo.containers} container · ${o.cargo.weight_tons.toFixed(0)}t · ${o.cargo.category}${handling}</div>
+      <div class="card-sub" style="color:#484f58">ID: ${o.order_id.slice(0,8)}…</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderDisasters() {
+  const container = document.getElementById('tab-disasters');
+  const empty     = document.getElementById('empty-disasters');
+  if (disasters.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+
+  disasters.forEach(d => {
+    const sevBadge = `<span class="badge badge-sev${d.severity}">SEV ${d.severity}</span>`;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.cursor = 'pointer';
+    div.innerHTML = `
+      <div class="card-title">${d.disaster_type.replace(/_/g,' ').toUpperCase()} ${sevBadge}</div>
+      <div class="card-sub">${d.subject}</div>
+      <div class="card-sub" style="color:#c9d1d9;margin-top:4px">${d.description}</div>
+      <div class="card-sub" style="margin-top:4px">${d.advisory}</div>
+      <div class="card-sub" style="color:#484f58">${d.duration_hours}h · fino a ${new Date(d.estimated_end).toLocaleTimeString()}</div>
+    `;
+    div.onclick = () => {
+      const a = d.affected_area;
+      map.flyTo([a.center_lat, a.center_lon], 4);
+    };
+    container.appendChild(div);
+  });
+}
+
+// ── Assignments rendering ─────────────────────────────────────────────────────
+const assignments = [];
+const MAX_ASSIGNMENTS = 40;
+
+function renderAssignments() {
+  const container = document.getElementById('tab-assignments');
+  const empty     = document.getElementById('empty-assignments');
+  if (assignments.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+  assignments.forEach(a => {
+    const divTag = a.is_diversion
+      ? '<span class="badge badge-high" style="background:#2a1040;color:#c084fc">DIVERSION</span>'
+      : '<span class="badge badge-low">NEW VOYAGE</span>';
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-title">${a.ship_name} ${divTag}</div>
+      <div class="card-sub">${a.company}</div>
+      <div class="card-sub">Pickup: <b style="color:#e6edf3">${a.pickup}</b> → Delivery: <b style="color:#e6edf3">${a.delivery}</b></div>
+      <div class="card-sub">${a.cargo.containers} ctr · ${a.cargo.weight_tons ? a.cargo.weight_tons.toFixed(0) : '?'}t · urgency: ${a.urgency}</div>
+      <div class="card-sub" style="color:#484f58;font-size:11px">${a.reason}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── Map update ────────────────────────────────────────────────────────────────
+// Antimeridian helpers
+function wrapLon(lon) { return ((lon + 180) % 360) - 180; }
+function lonDelta(from, to) {
+  let d = to - from;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
+
+// Per-ship trail: keep last N positions
+const shipTrails = {};
+const TRAIL_LEN = 10;
+
+function updateShipMarker(ship) {
+  const pos    = ship.position;
+  const docked = ship.status === 'docked';
+  const icon   = makeShipIcon(ship.heading, docked);
+  const latlng = [pos.lat, pos.lon];
+
+  // Trail — reset on antimeridian crossing to avoid line across the map
+  if (!shipTrails[ship.ship_id]) shipTrails[ship.ship_id] = [];
+  const trail = shipTrails[ship.ship_id];
+  if (trail.length > 0) {
+    const prevLon = trail[trail.length - 1][1];
+    if (Math.abs(lonDelta(prevLon, pos.lon)) > 90) {
+      shipTrails[ship.ship_id] = [];  // reset trail at antimeridian
+    }
+  }
+  shipTrails[ship.ship_id].push(latlng);
+  if (shipTrails[ship.ship_id].length > TRAIL_LEN)
+    shipTrails[ship.ship_id].shift();
+
+  if (shipMarkers[ship.ship_id]) {
+    const entry = shipMarkers[ship.ship_id];
+    entry.marker.setLatLng(latlng).setIcon(icon);
+    entry.trail.setLatLngs(shipTrails[ship.ship_id]);
+  } else {
+    const marker = L.marker(latlng, { icon })
+      .bindPopup(`<b>${ship.name}</b><br>${ship.origin} → ${ship.destination}<br>${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°`)
+      .addTo(map);
+    const trail = L.polyline(shipTrails[ship.ship_id], {
+      color: '#58a6ff', weight: 1.5, opacity: 0.4, dashArray: '4 4'
+    }).addTo(map);
+    shipMarkers[ship.ship_id] = { marker, trail };
+  }
+  // Keep popup info fresh
+  shipMarkers[ship.ship_id].marker
+    .setPopupContent(`<b>${ship.name}</b><br>${ship.origin} → ${ship.destination}<br>${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°`);
+}
+
+function addDisasterCircle(disaster) {
+  const a = disaster.affected_area;
+  const id = disaster.event_id;
+  if (disasterCircles[id]) return;
+  const color = disaster.severity >= 4 ? '#f85149' : disaster.severity === 3 ? '#e3842a' : '#d29922';
+  const circle = L.circle([a.center_lat, a.center_lon], {
+    radius: a.radius_nm * 1852,
+    color, fillColor: color, fillOpacity: 0.12, weight: 1.5,
+  }).bindPopup(`<b>${disaster.disaster_type}</b><br>${disaster.description}`).addTo(map);
+  const marker = L.marker([a.center_lat, a.center_lon], { icon: disasterIcon }).addTo(map);
+  disasterCircles[id] = { circle, marker };
+  // Auto-remove after duration
+  setTimeout(() => {
+    circle.remove(); marker.remove(); delete disasterCircles[id];
+  }, disaster.duration_hours * 3600 * 1000);
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-ships').textContent       = Object.keys(ships).length;
+  document.getElementById('stat-orders').textContent      = orders.length;
+  document.getElementById('stat-disasters').textContent   = disasters.length;
+  document.getElementById('stat-assignments').textContent = assignments.length;
+}
+
+// ── WebSocket ─────────────────────────────────────────────────────────────────
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+
+    if (msg.type === 'snapshot') {
+      const d = msg.data;
+      d.ships.forEach(s => { ships[s.ship_id] = s; updateShipMarker(s); });
+      d.orders.forEach(o => orders.push(o));
+      d.disasters.forEach(dis => { disasters.push(dis); addDisasterCircle(dis); });
+      if (d.assignments) d.assignments.forEach(a => assignments.push(a));
+      renderFleet(); renderOrders(); renderDisasters(); renderAssignments(); updateStats();
+      return;
+    }
+
+    if (msg.type === 'ship_position') {
+      const s = msg.data;
+      ships[s.ship_id] = s;
+      updateShipMarker(s);
+      updateShipCard(s);   // incrementale, non riscrive tutto
+    } else if (msg.type === 'cargo_order') {
+      orders.unshift(msg.data);
+      if (orders.length > MAX_ORDERS) orders.pop();
+      renderOrders();
+    } else if (msg.type === 'route_assignment') {
+      assignments.unshift(msg.data);
+      if (assignments.length > MAX_ASSIGNMENTS) assignments.pop();
+      renderAssignments();
+    } else if (msg.type === 'disaster_event') {
+      disasters.unshift(msg.data);
+      if (disasters.length > MAX_DISASTERS) disasters.pop();
+      addDisasterCircle(msg.data);
+      renderDisasters();
+    }
+    updateStats();
+  };
+
+  ws.onclose = () => setTimeout(connect, 3000);
+  ws.onerror = (err) => { ws.close(); };
+}
+
+connect();
+</script>
+</body>
+</html>

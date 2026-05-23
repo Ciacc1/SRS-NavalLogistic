@@ -1,0 +1,180 @@
+# =======================================================
+# CONFIGMAP PER LE VARIABILI COMUNI DEGLI AGENTI MARCO
+# =======================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: marco-env-config
+  namespace: kafka-infra
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "marco-cluster-kafka-bootstrap:9092"
+  FLEET_TOPIC: "fleet.positions"
+  CARGO_TOPIC: "cargo.orders"
+  DISASTER_TOPIC: "disaster.events"
+  ASSIGNMENTS_TOPIC: "fleet.assignments"
+  PARTIALS_TOPIC: "fleet.state.partials"
+  DISASTER_TRIGGER_TOPIC: "agent.disaster.triggers"
+  FLEET_TRIGGER_TOPIC: "agent.fleet.triggers"
+  LLM_BASE_URL: "https://litellm-proxy-1013932759942.europe-west8.run.app/"
+  LLM_MODEL: "gemini-2.5-pro"
+---
+# =======================================================
+# 1. IL VIGILE URBANO (Observer - Scalabile a 2 repliche)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marco-safety-observer
+  namespace: kafka-infra
+spec:
+  replicas: 2 # Come nel tuo compose!
+  selector:
+    matchLabels:
+      app: marco-safety-observer
+  template:
+    metadata:
+      labels:
+        app: marco-safety-observer
+    spec:
+      containers:
+        - name: agent
+          image: naval-marco-base:latest
+          imagePullPolicy: Never
+          resources:
+              requests:
+                cpu: "100m"     # 100 millicore (0.1 core)
+                memory: "128Mi"  # 128 Megabyte
+              limits:
+                cpu: "500m"      # Limite massimo (opzionale ma consigliato)
+                memory: "512Mi"
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+          env:
+            - name: SERVICE_ROLE
+              value: "OBSERVER"
+            - name: LLM_API_KEY
+              value: "API_KEY" # Inserita in chiaro temporaneamente come nel tuo compose per testarla al volo
+---
+# =======================================================
+# 2. IL CERVELLO LOGISTICO (VRP Engine - Singleton)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marco-vrp-engine
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: marco-vrp-engine
+  template:
+    metadata:
+      labels:
+        app: marco-vrp-engine
+      annotations: 
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: agent
+          image: naval-marco-base:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001 # Porta interna Prometheus esportata dal VRP
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+          env:
+            - name: SERVICE_ROLE
+              value: "VRP_ENGINE"
+            - name: LLM_API_KEY
+              value: "API_KEY"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: marco-vrp-engine
+  namespace: kafka-infra
+spec:
+  ports:
+    - port: 8200
+      targetPort: 8001
+  selector:
+    app: marco-vrp-engine
+---
+# =======================================================
+# 3. L'AGENTE DISASTRI (Disaster Crew - Singleton)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marco-disaster-agent
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: marco-disaster-agent
+  template:
+    metadata:
+      labels:
+        app: marco-disaster-agent
+      annotations: # <--- AGGIUNGI QUESTO BLOCCO
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8002"  # Assicurati che il container ascolti sulla 8002
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: agent
+          image: naval-marco-base:latest
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+          env:
+            - name: SERVICE_ROLE
+              value: "DISASTER_CREW"
+            - name: MAX_CONCURRENT_LLM
+              value: "3"
+            - name: LLM_API_KEY
+              value: "API_KEY"
+---
+# =======================================================
+# 4. L'AGENTE FLOTTA (Fleet Crew - Singleton)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marco-fleet-agent
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: marco-fleet-agent
+  template:
+    metadata:
+      labels:
+        app: marco-fleet-agent
+      annotations: 
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8003"  
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: agent
+          image: naval-marco-base:latest
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+          env:
+            - name: SERVICE_ROLE
+              value: "FLEET_CREW"
+            - name: MAX_CONCURRENT_LLM
+              value: "1"
+            - name: LLM_API_KEY
+              value: "API_KEY"

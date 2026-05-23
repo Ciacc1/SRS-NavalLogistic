@@ -1,0 +1,579 @@
+x-marco-env: &marco-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+  FLEET_TOPIC: fleet.positions
+  CARGO_TOPIC: cargo.orders
+  DISASTER_TOPIC: disaster.events
+  ASSIGNMENTS_TOPIC: fleet.assignments
+  PARTIALS_TOPIC: fleet.state.partials
+  DISASTER_TRIGGER_TOPIC: agent.disaster.triggers
+  FLEET_TRIGGER_TOPIC: agent.fleet.triggers
+
+x-marco-base: &marco-base
+  build:
+    context: ./logisticSimulators/marco
+    dockerfile: Dockerfile
+  depends_on:
+    kafka-1:
+      condition: service_healthy
+    kafka-2:
+      condition: service_healthy
+    kafka-3:
+      condition: service_healthy
+    kafka-setup:
+      condition: service_completed_successfully
+  networks:
+    - simulator-network
+  restart: unless-stopped
+
+services:
+
+  # INIT CONTAINER: Crea i topic con partizioni ottimali all'avvio
+  kafka-setup:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka-setup
+    networks:
+      - simulator-network
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    command: >
+      bash -c "
+        echo 'Creazione dei topic con partizioni ottimali...'
+        kafka-topics --bootstrap-server kafka-1:29092 --create --if-not-exists --topic fleet.positions --partitions 20 --replication-factor 3
+        kafka-topics --bootstrap-server kafka-1:29092 --create --if-not-exists --topic agent.disaster.triggers --partitions 6 --replication-factor 3
+        kafka-topics --bootstrap-server kafka-1:29092 --create --if-not-exists --topic agent.fleet.triggers --partitions 6 --replication-factor 3
+        echo 'Setup Kafka completato con successo!'
+      "
+
+
+  kafka-1:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka-1
+    ports:
+      - "9092:9092"
+    environment:
+      # Configurazione KRaft
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # Identificativo unico per il cluster (deve essere uguale per tutti)
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+
+      # Listeners
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+
+      # Default di affidabilità per i nuovi topic creati
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_IN_SYNC_REPLICAS: 2
+    networks:
+      - simulator-network
+    
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  kafka-2:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka-2
+    ports:
+      - "9093:9093" # Porta per l'host cambiata a 9093 per non collidere
+    environment:
+      KAFKA_NODE_ID: 2
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9093,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,EXTERNAL://localhost:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+    networks:
+      - simulator-network
+    
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9093 || exit 1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  kafka-3:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka-3
+    ports:
+      - "9094:9094" # Porta per l'host cambiata a 9094
+    environment:
+      KAFKA_NODE_ID: 3
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9094,CONTROLLER://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+    networks:
+      - simulator-network
+    
+    volumes:
+      - kafka-3-data:/var/lib/kafka/data
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9094 || exit 1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # 1. IL VIGILE URBANO (Scalabile)
+  marco-safety-observer:
+    <<: *marco-base
+    environment:
+      <<: *marco-env  # Inietta le variabili base
+      SERVICE_ROLE: OBSERVER # Aggiunge la variabile specifica
+    deploy:
+      replicas: 10 # Puoi alzare questo numero per testare il bilanciamento!
+
+  # 2. IL CERVELLO LOGISTICO (Singleton)
+  marco-vrp-engine:
+    <<: *marco-base
+    ports:
+      - "9200:8001" # Esponiamo Prometheus solo qui, perché ha la visione globale
+    environment:
+      <<: *marco-env
+      SERVICE_ROLE: VRP_ENGINE
+
+  # 3. L'AGENTE DISASTRI (LLM Tattico - Singleton)
+  marco-disaster-agent:
+    <<: *marco-base
+    environment:
+      <<: *marco-env
+      SERVICE_ROLE: DISASTER_CREW
+      MAX_CONCURRENT_LLM: "5"
+      LLM_BASE_URL: "https://litellm-proxy-1013932759942.europe-west8.run.app/"
+      LLM_API_KEY: "API_KEY" 
+      LLM_MODEL: "gemini-2.5-pro"
+      CREWAI_DISABLE_TELEMETRY: "True"
+      OTEL_SDK_DISABLED: "true"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+
+  # 4. L'AGENTE FLOTTA (LLM Strategico - Singleton)
+  marco-fleet-agent:
+    <<: *marco-base
+    environment:
+      <<: *marco-env
+      SERVICE_ROLE: FLEET_CREW
+      MAX_CONCURRENT_LLM: "3"
+      LLM_BASE_URL: "https://litellm-proxy-1013932759942.europe-west8.run.app/"
+      LLM_API_KEY: "API_KEY"
+      LLM_MODEL: "gemini-2.5-pro"
+      CREWAI_DISABLE_TELEMETRY: "True"
+      OTEL_SDK_DISABLED: "true"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+
+  dashboard:
+    build:
+      context: ./logisticSimulators/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      FLEET_TOPIC: fleet.positions
+      CARGO_TOPIC: cargo.orders
+      DISASTER_TOPIC: disaster.events
+      ASSIGNMENTS_TOPIC: fleet.assignments
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:latest
+    container_name: redpanda-console
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    ports:
+      - "8081:8080"
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    networks:
+      - simulator-network
+
+  tracking-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tracking_db
+      POSTGRES_USER: tracking_user
+      POSTGRES_PASSWORD: tracking_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - tracking-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U tracking_user -d tracking_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simulator-network
+
+  tracking-api:
+    build:
+      context: ./tracking-service
+      dockerfile: Dockerfile
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      DB_HOST: tracking-db
+      DB_NAME: tracking_db
+      DB_USER: tracking_user
+      DB_PASSWORD: tracking_pass
+      DB_PORT: 5432
+      DEBUG: "True"
+      SECRET_KEY: django-insecure-cambia-questa-chiave
+    depends_on:
+      tracking-db:
+        condition: service_healthy
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  tracking-consumer:
+    build:
+      context: ./tracking-service
+      dockerfile: Dockerfile
+    command: python manage.py consume_fleet
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      DB_HOST: tracking-db
+      DB_NAME: tracking_db
+      DB_USER: tracking_user
+      DB_PASSWORD: tracking_pass
+      DB_PORT: 5432
+      DEBUG: "True"
+      SECRET_KEY: django-insecure-cambia-questa-chiave
+    depends_on:
+      tracking-db:
+        condition: service_healthy
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  fleet-simulator:
+    build:
+      context: ./logisticSimulators/fleet_simulator
+      dockerfile: Dockerfile
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      KAFKA_TOPIC: fleet.positions
+      ASSIGNMENTS_TOPIC: fleet.assignments
+      ASSIGNMENT_ACK_TOPIC: fleet.assignment.ack
+      DELIVERY_TOPIC: delivery.completed
+      NUM_SHIPS: 8
+      PUBLISH_INTERVAL: 1.0
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  cargo-simulator:
+    build:
+      context: ./logisticSimulators/cargo_simulator
+      dockerfile: Dockerfile
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      KAFKA_TOPIC: cargo.orders
+      ORDER_INTERVAL_MIN: 2
+      ORDER_INTERVAL_MAX: 5
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  disaster-simulator:
+    build:
+      context: ./logisticSimulators/disaster_simulator
+      dockerfile: Dockerfile
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      KAFKA_TOPIC: disaster.events
+      DISASTER_INTERVAL_MIN: 20
+      DISASTER_INTERVAL_MAX: 60
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+
+# 1. Ancora dedicata SOLO alle variabili d'ambiente
+
+
+  cargo-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cargo_db
+      POSTGRES_USER: cargo_user
+      POSTGRES_PASSWORD: cargo_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - cargo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U cargo_user -d cargo_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  cargo-api:
+    build:
+      context: ./cargo-service
+      dockerfile: Dockerfile
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8001:8000"
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      DB_HOST: cargo-db
+      DB_NAME: cargo_db
+      DB_USER: cargo_user
+      DB_PASSWORD: cargo_pass
+      DB_PORT: 5432
+      DEBUG: "True"
+      SECRET_KEY: django-insecure-cambia-questa-chiave
+    depends_on:
+      cargo-db:
+        condition: service_healthy
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  cargo-consumer:
+    build:
+      context: ./cargo-service
+      dockerfile: Dockerfile
+    command: sh consumer-entrypoint.sh
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      DB_HOST: cargo-db
+      DB_NAME: cargo_db
+      DB_USER: cargo_user
+      DB_PASSWORD: cargo_pass
+      DB_PORT: 5432
+    depends_on:
+      cargo-db:
+        condition: service_healthy
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    networks:
+      - simulator-network
+    restart: unless-stopped
+
+  ###### MONITORING SERVICES
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=7d'
+    networks:
+      - simulator-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - simulator-network
+
+  cadvisor:
+    image: zcube/cadvisor:latest
+    container_name: cadvisor
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - simulator-network
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    networks:
+      - simulator-network
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:latest
+    container_name: kafka-exporter
+    restart: unless-stopped
+    command:
+      - "--kafka.server=kafka-1:29092"
+      - "--kafka.server=kafka-2:29092"
+      - "--kafka.server=kafka-3:29092"
+    ports:
+      - "9308:9308"
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+      kafka-setup:
+        condition: service_completed_successfully
+    networks:
+      - simulator-network
+  tracking-db-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    container_name: tracking-db-exporter
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: "postgresql://tracking_user:tracking_pass@tracking-db:5432/tracking_db?sslmode=disable"
+    ports:
+      - "9187:9187"
+    depends_on:
+      tracking-db:
+        condition: service_healthy
+    networks:
+      - simulator-network
+  cargo-db-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    container_name: cargo-db-exporter
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: "postgresql://cargo_user:cargo_pass@cargo-db:5432/cargo_db?sslmode=disable"
+    ports:
+      - "9188:9187"
+    depends_on:
+      cargo-db:
+        condition: service_healthy
+    networks:
+      - simulator-network
+
+networks:
+  simulator-network:
+    driver: bridge
+
+volumes:
+  tracking-db-data:
+  cargo-db-data:
+  prometheus_data:
+  grafana_data:
+  kafka-1-data:
+  kafka-2-data:
+  kafka-3-data:

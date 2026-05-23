@@ -1,0 +1,10 @@
+kafka-python==2.0.2
+openai>=1.13.0,<2.0.0
+ortools>=9.10
+pydantic>=2.5.0
+crewai>=0.5.0
+crewai-tools>=0.5.0
+litellm>=1.30.0
+global-land-mask>=1.0.0
+numpy>=1.26.0
+prometheus_client

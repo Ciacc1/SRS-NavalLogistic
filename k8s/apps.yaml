@@ -1,0 +1,190 @@
+# =======================================================
+# 1. TRACKING SERVICE (API & CONSUMER)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tracking-api
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tracking-api
+  template:
+    metadata:
+      labels:
+        app: tracking-api
+      annotations: 
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: api
+          image: naval-tracking-service:latest
+          imagePullPolicy: Never
+          command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: KAFKA_BROKERS
+              value: "marco-cluster-kafka-bootstrap:9092"
+            - name: DB_HOST
+              value: "tracking-db"
+            - name: DB_NAME
+              value: "tracking_db"
+            - name: DB_USER
+              value: "tracking_user"
+            - name: DB_PASSWORD
+              value: "tracking_pass"
+            - name: DB_PORT
+              value: "5432"
+            - name: DEBUG
+              value: "True"
+            - name: SECRET_KEY
+              value: "django-insecure-cambia-questa-chiave"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tracking-api
+  namespace: kafka-infra
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: tracking-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tracking-consumer
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tracking-consumer
+  template:
+    metadata:
+      labels:
+        app: tracking-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: naval-tracking-service:latest
+          imagePullPolicy: Never
+          command: ["python", "manage.py", "consume_fleet"]
+          env:
+            - name: KAFKA_BROKERS
+              value: "marco-cluster-kafka-bootstrap:9092"
+            - name: DB_HOST
+              value: "tracking-db"
+            - name: DB_NAME
+              value: "tracking_db"
+            - name: DB_USER
+              value: "tracking_user"
+            - name: DB_PASSWORD
+              value: "tracking_pass"
+            - name: DB_PORT
+              value: "5432"
+            - name: DEBUG
+              value: "True"
+            - name: SECRET_KEY
+              value: "django-insecure-cambia-questa-chiave"
+
+---
+# =======================================================
+# 2. CARGO SERVICE (API & CONSUMER)
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cargo-api
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cargo-api
+  template:
+    metadata:
+      labels:
+        app: cargo-api
+      annotations: 
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: api
+          image: naval-cargo-service:latest
+          imagePullPolicy: Never
+          command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: KAFKA_BROKERS
+              value: "marco-cluster-kafka-bootstrap:9092"
+            - name: DB_HOST
+              value: "cargo-db"
+            - name: DB_NAME
+              value: "cargo_db"
+            - name: DB_USER
+              value: "cargo_user"
+            - name: DB_PASSWORD
+              value: "cargo_pass"
+            - name: DB_PORT
+              value: "5432"
+            - name: DEBUG
+              value: "True"
+            - name: SECRET_KEY
+              value: "django-insecure-cambia-questa-chiave"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cargo-api
+  namespace: kafka-infra
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: cargo-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cargo-consumer
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cargo-consumer
+  template:
+    metadata:
+      labels:
+        app: cargo-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: naval-cargo-service:latest
+          imagePullPolicy: Never
+          command: ["sh", "consumer-entrypoint.sh"]
+          env:
+            - name: KAFKA_BROKERS
+              value: "marco-cluster-kafka-bootstrap:9092"
+            - name: DB_HOST
+              value: "cargo-db"
+            - name: DB_NAME
+              value: "cargo_db"
+            - name: DB_USER
+              value: "cargo_user"
+            - name: DB_PASSWORD
+              value: "cargo_pass"
+            - name: DB_PORT
+              value: "5432"

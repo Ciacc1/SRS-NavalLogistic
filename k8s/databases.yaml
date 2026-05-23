@@ -1,0 +1,163 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-config
+  namespace: kafka-infra
+data:
+  POSTGRES_USER_TRACKING: "tracking_user"
+  POSTGRES_DB_TRACKING: "tracking_db"
+  POSTGRES_USER_CARGO: "cargo_user"
+  POSTGRES_DB_CARGO: "cargo_db"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secrets
+  namespace: kafka-infra
+type: Opaque
+stringData:
+  # Kubernetes accetta stringhe in chiaro qui sotto se usi stringData (le codifica lui in Base64 all'invio)
+  POSTGRES_PASSWORD_TRACKING: "tracking_pass"
+  POSTGRES_PASSWORD_CARGO: "cargo_pass"
+---
+# =======================================================
+# 1. TRACKING DATABASE (Storage, Deployment e Servizio)
+# =======================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tracking-db-pvc
+  namespace: kafka-infra
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi # Abbondante per lo sviluppo in locale
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tracking-db
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tracking-db
+  template:
+    metadata:
+      labels:
+        app: tracking-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: POSTGRES_DB_TRACKING
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: POSTGRES_USER_TRACKING
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secrets
+                  key: POSTGRES_PASSWORD_TRACKING
+          volumeMounts:
+            - name: tracking-db-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: tracking-db-data
+          persistentVolumeClaim:
+            claimName: tracking-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tracking-db
+  namespace: kafka-infra
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: tracking-db
+---
+# =======================================================
+# 2. CARGO DATABASE (Storage, Deployment e Servizio)
+# =======================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cargo-db-pvc
+  namespace: kafka-infra
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cargo-db
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cargo-db
+  template:
+    metadata:
+      labels:
+        app: cargo-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: POSTGRES_DB_CARGO
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: db-config
+                  key: POSTGRES_USER_CARGO
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secrets
+                  key: POSTGRES_PASSWORD_CARGO
+          volumeMounts:
+            - name: cargo-db-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: cargo-db-data
+          persistentVolumeClaim:
+            claimName: cargo-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cargo-db
+  namespace: kafka-infra
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: cargo-db

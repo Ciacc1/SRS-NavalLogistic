@@ -1,0 +1,35 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: microservizio-scaler
+  namespace: kafka-infra # ⚠️ Inserisci il namespace dove si trova il TUO microservizio (NON "keda")
+spec:
+  scaleTargetRef:
+    name: marco-safety-observer # Il nome esatto del Deployment che vuoi far scalare
+  minReplicaCount: 1  # Numero minimo di pod (CPU/RAM richiedono almeno 1)
+  maxReplicaCount: 10 # Limite massimo a cui KEDA può arrivare
+  pollingInterval: 15 # Ogni quanti secondi KEDA controlla le metriche (lag e risorse)
+  cooldownPeriod: 30  # Secondi di attesa prima di spegnere i pod una volta finito il picco
+
+  triggers:
+    # 1. Regola Kafka: scala in base ai messaggi non letti (Lag)
+    - type: kafka
+      metadata:
+        # Se Kafka è su Minikube, usa il DNS interno, es: mio-kafka.default.svc.cluster.local:9092
+        bootstrapServers: marco-cluster-kafka-bootstrap.kafka-infra.svc:9092
+        consumerGroup: marco-safety-group
+        topic: fleet.positions
+        lagThreshold: "10" # KEDA calcola: (Lag Totale / 50) = Numero di pod necessari
+        offsetResetPolicy: latest
+
+    # 2. Regola CPU
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "50" # Scala se il pod supera il 50% della CPU "richiesta" (requests)
+
+    # 3. Regola Memoria
+    - type: memory
+      metricType: Utilization
+      metadata:
+        value: "60" # Scala se il pod supera l'50% della memoria "richiesta" (requests)

@@ -1,0 +1,277 @@
+# 1. ACCOUNT PER PROMETHEUS
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus-sa
+  namespace: kafka-infra
+---
+# 2. PERMESSI PER LEGGERE I POD DEL CLUSTER
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus-cluster-role
+rules:
+  - apiGroups: [""]
+    resources:
+      - nodes
+      - nodes/metrics
+      - nodes/proxy
+      - services
+      - endpoints
+      - pods
+    verbs: ["get", "list", "watch", "create"]
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+    verbs: ["get", "list", "watch"]
+  - nonResourceURLs: ["/metrics", "/api/v1/nodes/*/proxy/metrics/cadvisor"] 
+    verbs: ["get"]
+---
+# 3. ASSOCIAZIONE DEI PERMESSI ALL'ACCOUNT
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus-cluster-role-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: prometheus-cluster-role
+subjects:
+  - kind: ServiceAccount
+    name: prometheus-sa
+    namespace: kafka-infra
+---
+# 4. CONFIGURAZIONE DI PROMETHEUS
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: kafka-infra
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 10s
+      evaluation_interval: 10s
+
+    scrape_configs:
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          # 1. Scarta i pod che NON hanno l'annotazione 'prometheus.io/scrape: "true"'
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          
+          # 2. Imposta il path (/metrics) dall'annotazione o usa /metrics di default
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+            replacement: $1
+          
+          # 3. COMBINA IP (address) E PORTA (port) correttamente
+          # Questo trasforma "10.244.1.80" e "9404" in "10.244.1.80:9404"
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          
+          # 4. Aggiungi label utili per le tue grafiche su Grafana
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+      - job_name: 'kube-state-metrics'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - kube-system  
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: kube-state-metrics
+      - job_name: 'node-exporter'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - kube-system
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: .*node-exporter.*
+      - job_name: 'kubernetes-nodes-cadvisor'
+        kubernetes_sd_configs:
+          - role: node
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        relabel_configs:
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+      - job_name: 'keda-services'
+        kubernetes_sd_configs:
+          - role: service
+            namespaces:
+              names:
+                - keda
+        relabel_configs:
+          # Cerca solo i servizi di KEDA che espongono le metriche
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: (keda-operator|keda-operator-metrics-apiserver)
+---
+# 5. DEPLOYMENT DI PROMETHEUS
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      serviceAccountName: prometheus-sa
+      containers:
+        - name: prometheus
+          image: prom/prometheus:latest
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/prometheus/
+      volumes:
+        - name: config-volume
+          configMap:
+            name: prometheus-config
+---
+# 6. SERVICE DI PROMETHEUS
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-service
+  namespace: kafka-infra
+spec:
+  type: ClusterIP
+  selector:
+    app: prometheus
+  ports:
+    - port: 9090
+      targetPort: 9090
+---
+# 7. PROVISIONING DEL DATA SOURCE (Prometheus automatico)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasource-provider
+  namespace: kafka-infra
+data:
+  datasource.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-service:9090
+        isDefault: true
+        uid: prometheus
+        editable: true
+---
+# 8. PROVISIONING DELLE DASHBOARD (Istruzioni di caricamento)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: kafka-infra
+data:
+  provider.yaml: |
+    apiVersion: 1
+    providers:
+      - name: 'local-mac-dashboards'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+---
+# 9. DEPLOYMENT DI GRAFANA (Mappato sul tuo percorso Mac)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: "admin"
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin"
+          volumeMounts:
+            - name: datasource-volume
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: provider-volume
+              mountPath: /etc/grafana/provisioning/dashboards
+            # Montiamo la cartella condivisa del Mac dentro il percorso dashboard del container
+            - name: mac-dashboards-volume
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: datasource-volume
+          configMap:
+            name: grafana-datasource-provider
+        - name: provider-volume
+          configMap:
+            name: grafana-dashboard-provider
+        # Collegamento diretto ed esclusivo alla cartella locale sul tuo Mac
+        - name: mac-dashboards-volume
+          hostPath:
+            path: /Users/ped/Desktop/UNI/SRS/NavalLogistic-SRS/monitoring/grafana-dashboards_k8s
+            type: Directory
+---
+# 10. SERVICE DI GRAFANA
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-service
+  namespace: kafka-infra
+spec:
+  type: NodePort
+  selector:
+    app: grafana
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30300

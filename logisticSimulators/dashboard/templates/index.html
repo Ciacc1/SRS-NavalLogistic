@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cargo Fleet Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d1117; color: #c9d1d9; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Header ── */
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #161b22; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+  header h1 { font-size: 16px; font-weight: 600; color: #e6edf3; letter-spacing: .3px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .stats-bar { display: flex; gap: 24px; margin-left: auto; }
+  .stat { font-size: 13px; color: #8b949e; }
+  .stat span { color: #e6edf3; font-weight: 600; }
+
+  /* ── Layout ── */
+  .main { display: flex; flex: 1; overflow: hidden; }
+  #map { flex: 1; z-index: 1; }
+  .sidebar { width: 340px; display: flex; flex-direction: column; background: #161b22; border-left: 1px solid #30363d; overflow: hidden; flex-shrink: 0; }
+
+  /* ── Modal Popup ── */
+  /* ── Notifiche Toast (Proposte Spawn) ── */
+  .proposal-toast { background: #161b22; border: 1px solid #58a6ff; border-radius: 8px; width: 320px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; animation: slideIn 0.3s ease-out; }
+  .toast-header { background: #1c2128; padding: 8px 12px; font-weight: 600; color: #58a6ff; font-size: 13px; display: flex; justify-content: space-between; border-bottom: 1px solid #30363d; }
+  .toast-body { padding: 12px; font-size: 12px; color: #c9d1d9; line-height: 1.5; }
+  .toast-actions { display: flex; gap: 8px; padding: 0 12px 12px 12px; }
+  .toast-progress { height: 3px; background: #58a6ff; width: 100%; transform-origin: left; animation: shrink 30s linear forwards; }
+  @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-100%); opacity: 0; } }
+  .metric-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .metric-row:last-child { margin-bottom: 0; }
+  .btn-group { display: flex; gap: 12px; justify-content: flex-end; }
+  .btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s; }
+  .btn:hover { opacity: 0.8; }
+  .btn-approve { background: #238636; color: #fff; }
+  .btn-reject { background: #da3633; color: #fff; }
+
+  /* ── Sidebar tabs ── */
+  .tabs { display: flex; border-bottom: 1px solid #30363d; }
+  .tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; color: #8b949e; border-bottom: 2px solid transparent; transition: all .15s; }
+  .tab.active { color: #58a6ff; border-bottom-color: #58a6ff; }
+  .tab-content { display: none; flex-direction: column; overflow-y: auto; flex: 1; }
+  .tab-content.active { display: flex; }
+
+  /* ── Cards ── */
+  .card { padding: 10px 12px; border-bottom: 1px solid #21262d; font-size: 12px; }
+  .card:hover { background: #1c2128; }
+  .card-title { font-weight: 600; color: #e6edf3; font-size: 13px; margin-bottom: 4px; }
+  .card-sub { color: #8b949e; margin-top: 2px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 500; margin-left: 6px; }
+  .badge-low      { background: #1f3a1f; color: #3fb950; }
+  .badge-medium   { background: #2d2a1a; color: #d29922; }
+  .badge-high     { background: #3a1f1f; color: #f85149; }
+  .badge-critical { background: #5a0a0a; color: #ff7b7b; animation: blink .8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .badge-sev1 { background:#1a2a1a; color:#3fb950; }
+  .badge-sev2 { background:#2a2a1a; color:#d29922; }
+  .badge-sev3 { background:#2a1f1a; color:#e3842a; }
+  .badge-sev4 { background:#3a1a1a; color:#f85149; }
+  .badge-sev5 { background:#5a0a0a; color:#ff7b7b; animation: blink .8s infinite; }
+  .badge-underway { background:#1a2a3a; color:#58a6ff; }
+  .badge-docked   { background:#2a2a2a; color:#8b949e; }
+  .badge-rerouted { background:#3a2a1a; color:#ffa500; animation: blink 1s infinite;}
+
+  /* ── Agent Activity ── */
+  .activity-panel { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+  .activity-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #21262d; }
+  .activity-title { font-size: 13px; font-weight: 600; color: #e6edf3; }
+  .activity-pause { font-size: 11px; cursor: pointer; color: #58a6ff; }
+  .activity-list { flex: 1; overflow-y: auto; padding: 4px; }
+  .activity-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; margin-bottom: 2px; font-size: 11px; }
+  .activity-item:hover { background: #1c2128; }
+  .activity-time { color: #484f58; font-size: 10px; }
+  .activity-agent { font-weight: 600; }
+  .activity-action { color: #c9d1d9; }
+  .activity-details { color: #8b949e; font-size: 10px; }
+  .activity-status { padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 500; }
+  .activity-status.completed { background: #1f3a1f; color: #3fb950; }
+  .activity-status.started { background: #1a2a3a; color: #58a6ff; }
+  .activity-status.fallback { background: #2d2a1a; color: #d29922; }
+  .activity-status.failed { background: #3a1a1a; color: #f85149; }
+
+  .empty { padding: 20px; text-align: center; color: #484f58; font-size: 13px; }
+
+  /* ── Map attribution fix ── */
+  .leaflet-control-attribution { font-size: 10px; }
+</style>
+</head>
+<body>
+<div id="proposals-container" style="position: absolute; bottom: 30px; left: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;"></div>
+<header>
+  <div class="dot"></div>
+  <h1>⚓ Cargo Fleet Monitor</h1>
+  <div class="stats-bar">
+    <button class="btn" style="background:#58a6ff; color:#0d1117; margin-left: 20px; padding: 4px 12px; font-size: 12px;" onclick="stressTestFleet(100)">
+    ⚡ Crea Congestione (100 Navi)
+  </button>
+    <div class="stat">Navi: <span id="stat-ships">0</span></div>
+    <div class="stat">Ordini: <span id="stat-orders">0</span></div>
+    <div class="stat">Disastri: <span id="stat-disasters">0</span></div>
+    <div class="stat">Assegnamenti: <span id="stat-assignments">0</span></div>
+  </div>
+</header>
+
+<div class="main">
+  <div id="map"></div>
+  <div class="sidebar">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('fleet')">🚢 Flotta</div>
+      <div class="tab" onclick="switchTab('orders')">📦 Ordini</div>
+      <div class="tab" onclick="switchTab('disasters')">⚠️ Disastri</div>
+      <div class="tab" onclick="switchTab('assignments')">🗺️ Assegnamenti</div>
+      <div class="tab" onclick="switchTab('activity')">🤖 Activity</div>
+    </div>
+    <div class="tab-content active" id="tab-fleet">
+      <div class="empty" id="empty-fleet">In attesa dei dati...</div>
+    </div>
+    <div class="tab-content" id="tab-orders">
+      <div class="empty" id="empty-orders">In attesa degli ordini...</div>
+    </div>
+    <div class="tab-content" id="tab-disasters">
+      <div class="empty" id="empty-disasters">Nessun disastro attivo</div>
+    </div>
+    <div class="tab-content" id="tab-assignments">
+      <div class="empty" id="empty-assignments">Nessun assegnamento ancora</div>
+    </div>
+    <div class="tab-content" id="tab-activity">
+      <div class="activity-header">
+        <span class="activity-title">🤖 Agent Activity Stream</span>
+        <span class="activity-pause" onclick="toggleActivity()">⏸ Pausa</span>
+      </div>
+      <div class="activity-list" id="activity-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Map setup ─────────────────────────────────────────────────────────────────
+const map = L.map('map', { center: [20, 10], zoom: 2, zoomControl: true });
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19
+}).addTo(map);
+
+const disasterIcon = L.divIcon({
+  className: '',
+  html: '<div style="font-size:18px;line-height:1;filter:drop-shadow(0 0 6px #f85149)">⚠️</div>',
+  iconSize: [22, 22], iconAnchor: [11, 11],
+});
+
+function makeShipIcon(headingDeg, status) {
+  let color = '#58a6ff'; // Default underway (azzurro)
+  
+  if (status === 'docked') {
+    color = '#8b949e'; // Grigio
+  } else if (status === 'holding') {
+    color = '#f85149'; // Rosso
+  } else if (status === 'rerouted') {
+    color = '#ffa500'; // Arancione
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+    style="transform:rotate(${headingDeg}deg);display:block;filter:drop-shadow(0 0 3px ${color}88)">
+    <polygon points="12,2 18,20 12,16 6,20" fill="${color}" stroke="#0d1117" stroke-width="1.2"/>
+  </svg>`;
+  return L.divIcon({ className:'', html: svg, iconSize:[24,24], iconAnchor:[12,12] });
+}
+
+const shipMarkers    = {};
+const disasterCircles = {};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const ships     = {};
+const orders    = [];
+const disasters = [];
+const MAX_ORDERS    = 50;
+const MAX_DISASTERS = 30;
+
+let totalOrders = 0;
+let totalAssignments = 0;
+let totalDisasters = 0;
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['fleet','orders','disasters','assignments'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+function shipCardHTML(ship, isDetailsOpen) {
+  const pos   = ship.position;
+  let cargoHTML = `<div class="card-sub">Stiva vuota</div>`;
+  const badge = `<span class="badge badge-${ship.status}">${ship.status}</span>`;
+  
+  if (ship.cargo && ship.cargo.current_load_tons !== undefined) {
+      const items = ship.cargo.items || [];
+      
+      if (items.length > 0) {
+          // Creiamo la lista degli ordini in stiva
+          let itemsListHTML = items.map(item => {
+              const orderIdShort = item.order_id ? item.order_id.substring(0, 6) : "???";
+              return `
+                  <li style="padding: 4px 0; border-bottom: 1px solid #30363d; font-size: 11px;">
+                      <b style="color: #c9d1d9;">📦 Ordine ${orderIdShort}</b> - ${item.weight.toFixed(0)}t<br>
+                      <span style="color: #8b949e; font-size: 10px;">
+                          🟢 Da: <b>${item.pickup || '?'}</b> ➔ 🔴 A: <b>${item.delivery || '?'}</b>
+                      </span>
+                  </li>
+              `;
+          }).join('');
+
+
+          const openAttr = isDetailsOpen ? 'open' : '';
+          // Creiamo il menu a tendina espandibile
+          cargoHTML = `
+              <div class="card-sub" style="margin-top: 6px;">
+                  <details ${openAttr} style="cursor: pointer; background: #161b22; padding: 4px 8px; border-radius: 4px; border: 1px solid #30363d;">
+                      <summary style="color: #58a6ff; font-weight: 500; font-size: 11px; outline: none;">
+                          Stiva: ${ship.cargo.current_load_tons.toFixed(0)}t (${items.length} carichi) ▼
+                      </summary>
+                      <ul style="list-style: none; margin-top: 4px;">
+                          ${itemsListHTML}
+                      </ul>
+                  </details>
+              </div>
+          `;
+      } else {
+          cargoHTML = `<div class="card-sub" style="margin-top: 6px;">📦 Stiva: 0t (Vuota)</div>`;
+      }
+  }
+
+  // 2. Costruzione della Sequenza di Tappe (Route Plan)
+  let routeHTML = `<div class="card-sub">${ship.origin} → ${ship.destination}</div>`; // Fallback
+  
+  if (ship.current_task || (ship.route_plan && ship.route_plan.length > 0)) {
+      let steps = [];
+      if (ship.current_task && ship.current_task.action) steps.push(ship.current_task);
+      if (ship.route_plan) steps = steps.concat(ship.route_plan);
+
+      if (steps.length > 0) {
+          let stepsFormatted = steps.map((s, idx) => {
+              // Icone per Carico/Scarico
+              const icon = s.action === 'pickup' ? '🟢 Carico a' : '🔴 Scarico a';
+              // Evidenzia la tappa attuale
+              const activeStyle = idx === 0 ? 'color: #58a6ff; font-weight: bold;' : 'color: #8b949e;';
+              const orderLabel = s.order_id ? `<span style="font-size:9px; color:#484f58">(${s.order_id.substring(0,6)})</span>` : '';
+              
+              return `<div style="${activeStyle} margin-top:2px;">${icon} <b>${s.port}</b> ${orderLabel}</div>`;
+          }).join('');
+          
+          routeHTML = `<div class="card-sub" style="margin-top: 6px; padding-left: 8px; border-left: 2px solid #30363d;">${stepsFormatted}</div>`;
+      }
+  }
+
+  return `
+    <div class="card-title">${ship.name} ${badge}</div>
+    ${routeHTML}
+    <div class="card-sub" style="margin-top:8px;">${pos.lat.toFixed(3)}°, ${pos.lon.toFixed(3)}° · ${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°</div>
+    ${cargoHTML}
+  `;
+}
+
+// Full re-render (usato solo per snapshot iniziale)
+function renderFleet() {
+  const container = document.getElementById('tab-fleet');
+  const empty     = document.getElementById('empty-fleet');
+  const list      = Object.values(ships);
+  if (list.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+  list.sort((a,b) => a.name.localeCompare(b.name)).forEach(ship => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.cursor = 'pointer';
+    div.id = 'ship-card-' + ship.ship_id;
+    div.innerHTML = shipCardHTML(ship,false);
+    div.onclick = (e) => {
+      if (e.target.tagName.toLowerCase() !== 'summary' && e.target.closest('details') === null) {
+          map.flyTo([ship.position.lat, ship.position.lon], 5);
+      }
+    };
+  });
+}
+
+// Aggiornamento incrementale: tocca solo la card della nave cambiata
+function updateShipCard(ship) {
+  const empty = document.getElementById('empty-fleet');
+  empty.style.display = 'none';
+  const cardId = 'ship-card-' + ship.ship_id;
+  let card = document.getElementById(cardId);
+  
+  let isDetailsOpen = false;
+
+  if (!card) {
+    // Nuova nave: crea e inserisce in ordine alfabetico
+    card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'pointer';
+    card.id = cardId;
+    const container = document.getElementById('tab-fleet');
+    const allCards = [...container.querySelectorAll('.card')];
+    const after = allCards.find(c => c.querySelector('.card-title') &&
+      c.querySelector('.card-title').textContent.trim() > ship.name);
+    container.insertBefore(card, after || null);
+  } else {
+    // Se la card esiste già, controlliamo se la tendina era aperta
+    const detailsEl = card.querySelector('details');
+    if (detailsEl && detailsEl.hasAttribute('open')) {
+        isDetailsOpen = true;
+    }
+  }
+  
+  card.innerHTML = shipCardHTML(ship, isDetailsOpen);
+  
+  card.onclick = (e) => {
+    if (e.target.tagName.toLowerCase() !== 'summary' && e.target.closest('details') === null) {
+        map.flyTo([ship.position.lat, ship.position.lon], 5);
+    }
+  };
+}
+
+function renderOrders() {
+  const container = document.getElementById('tab-orders');
+  const empty     = document.getElementById('empty-orders');
+  if (orders.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+
+  orders.forEach(o => {
+    const badge = `<span class="badge badge-${o.urgency}">${o.urgency}</span>`;
+    const handling = o.special_handling ? ` · 🔖 ${o.special_handling}` : '';
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-title">${o.company} ${badge}</div>
+      <div class="card-sub">${o.origin} → ${o.destination}</div>
+      <div class="card-sub">${o.cargo.containers} container · ${o.cargo.weight_tons.toFixed(0)}t · ${o.cargo.category}${handling}</div>
+      <div class="card-sub" style="color:#484f58">ID: ${o.order_id.slice(0,8)}…</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderDisasters() {
+  const container = document.getElementById('tab-disasters');
+  const empty     = document.getElementById('empty-disasters');
+  if (disasters.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+
+  disasters.forEach(d => {
+    const sevBadge = `<span class="badge badge-sev${d.severity}">SEV ${d.severity}</span>`;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.dataset.eventId = d.event_id;
+    div.style.cursor = 'pointer';
+    div.innerHTML = `
+      <div class="card-title">${d.disaster_type.replace(/_/g,' ').toUpperCase()} ${sevBadge}</div>
+      <div class="card-sub">${d.subject}</div>
+      <div class="card-sub" style="color:#c9d1d9;margin-top:4px">${d.description}</div>
+      <div class="card-sub" style="margin-top:4px">${d.advisory}</div>
+      <div class="card-sub" style="color:#484f58">${d.duration_hours}h · fino a ${new Date(d.estimated_end).toLocaleTimeString()}</div>
+    `;
+    div.onclick = () => {
+      const a = d.affected_area;
+      map.flyTo([a.center_lat, a.center_lon], 4);
+    };
+    container.appendChild(div);
+  });
+}
+
+// ── Assignments rendering ─────────────────────────────────────────────────────
+const assignments = [];
+const MAX_ASSIGNMENTS = 40;
+
+function renderAssignments() {
+  const container = document.getElementById('tab-assignments');
+  const empty     = document.getElementById('empty-assignments');
+  if (assignments.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  container.querySelectorAll('.card').forEach(c => c.remove());
+  
+  assignments.forEach(a => {
+    const divTag = '<span class="badge badge-underway">VRP ROUTE</span>';
+    const div = document.createElement('div');
+    div.className = 'card';
+    
+    // Decodifica l'array stops
+    let routeDesc = `In attesa di rotta...`;
+    if (a.stops && a.stops.length > 0) {
+        let portsList = a.stops.map(s => {
+            let color = s.action === 'pickup' ? '#3fb950' : '#f85149'; // Verde carico, Rosso scarico
+            return `<span style="color:${color}">${s.port}</span>`;
+        }).join(' ➔ ');
+        routeDesc = `<b>${a.stops.length} Tappe:</b> ${portsList}`;
+    } else {
+        routeDesc = `Pickup: ${a.pickup} → Delivery: ${a.delivery}`; // Fallback vecchio formato
+    }
+
+    div.innerHTML = `
+      <div class="card-title">${a.ship_id || a.ship_name || 'Nave'} ${divTag}</div>
+      <div class="card-sub" style="margin-top: 4px;">${routeDesc}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── Map update ────────────────────────────────────────────────────────────────
+// Antimeridian helpers
+function wrapLon(lon) { return ((lon + 180) % 360) - 180; }
+function lonDelta(from, to) {
+  let d = to - from;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
+
+// Per-ship trail: keep last N positions
+const shipTrails = {};
+const TRAIL_LEN = 10;
+
+function updateShipMarker(ship) {
+  const pos    = ship.position;
+  const icon   = makeShipIcon(ship.heading, ship.status);
+  const latlng = [pos.lat, pos.lon];
+
+  // Trail — reset on antimeridian crossing to avoid line across the map
+  if (!shipTrails[ship.ship_id]) shipTrails[ship.ship_id] = [];
+  const trail = shipTrails[ship.ship_id];
+  if (trail.length > 0) {
+    const prevLon = trail[trail.length - 1][1];
+    if (Math.abs(lonDelta(prevLon, pos.lon)) > 90) {
+      shipTrails[ship.ship_id] = [];  // reset trail at antimeridian
+    }
+  }
+  shipTrails[ship.ship_id].push(latlng);
+  if (shipTrails[ship.ship_id].length > TRAIL_LEN)
+    shipTrails[ship.ship_id].shift();
+
+  if (shipMarkers[ship.ship_id]) {
+    const entry = shipMarkers[ship.ship_id];
+    entry.marker.setLatLng(latlng).setIcon(icon);
+    
+    entry.trail.setLatLngs(shipTrails[ship.ship_id]);
+  } else {
+    const marker = L.marker(latlng, { icon })
+      .bindPopup(`<b>${ship.name}</b><br>${ship.origin} → ${ship.destination}<br>${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°`)
+      .addTo(map);
+    const trail = L.polyline(shipTrails[ship.ship_id], {
+      color: '#58a6ff', weight: 1.5, opacity: 0.4, dashArray: '4 4'
+    }).addTo(map);
+    shipMarkers[ship.ship_id] = { marker, trail };
+  }
+  // Keep popup info fresh
+  shipMarkers[ship.ship_id].marker
+    .setPopupContent(`<b>${ship.name}</b><br>${ship.origin} → ${ship.destination}<br>${ship.speed_knots} kn · ${ship.heading.toFixed(0)}°`);
+}
+
+function addDisasterCircle(disaster) {
+  const a = disaster.affected_area;
+  const id = disaster.event_id;
+  if (disasterCircles[id]) return;
+  const color = disaster.severity >= 4 ? '#f85149' : disaster.severity === 3 ? '#e3842a' : '#d29922';
+  const circle = L.circle([a.center_lat, a.center_lon], {
+    radius: a.radius_nm * 1852,
+    color, fillColor: color, fillOpacity: 0.12, weight: 1.5,
+  }).bindPopup(`<b>${disaster.disaster_type}</b><br>${disaster.description}`).addTo(map);
+  const marker = L.marker([a.center_lat, a.center_lon], { icon: disasterIcon }).addTo(map);
+  disasterCircles[id] = { circle, marker };
+  // Map elements are removed when a disaster_resolved event arrives from the server
+}
+
+// ── Disaster resolution ──────────────────────────────────────────────────────
+const resolvedLog = [];   // keep a short log of resolved events for the UI
+
+function resolveDisaster(event) {
+  const id = event.event_id;
+
+  // 1. Remove map layers
+  if (disasterCircles[id]) {
+    disasterCircles[id].circle.remove();
+    disasterCircles[id].marker.remove();
+    delete disasterCircles[id];
+  }
+
+  // 2. Remove from active disasters array
+  const idx = disasters.findIndex(d => d.event_id === id);
+  if (idx !== -1) disasters.splice(idx, 1);
+
+  // 3. Log the resolution
+  resolvedLog.unshift({
+    timestamp: event.timestamp,
+    subject:   event.subject,
+    type:      event.disaster_type,
+    severity:  event.severity,
+    message:   event.message,
+  });
+  if (resolvedLog.length > 20) resolvedLog.pop();
+
+  // 4. Visually mark the card as resolved, then remove it after 4s
+  const container = document.getElementById('tab-disasters');
+  const cards = container.querySelectorAll('.card');
+  cards.forEach(card => {
+    if (card.dataset.eventId === id) {
+      card.style.transition = 'opacity 0.6s, background 0.6s';
+      card.style.background = '#0d2a0d';
+      card.style.opacity    = '0.6';
+      const resolvedBadge = document.createElement('div');
+      resolvedBadge.className = 'card-sub';
+      resolvedBadge.style.cssText = 'color:#3fb950;font-weight:500;margin-top:6px';
+      resolvedBadge.textContent = '✓ Emergenza rientrata — ' + new Date(event.timestamp).toLocaleTimeString();
+      card.appendChild(resolvedBadge);
+      setTimeout(() => card.remove(), 4000);
+    }
+  });
+
+  // 5. Append a resolved-log entry at the bottom of the disasters panel
+  appendResolvedLogEntry(event);
+
+  renderDisasters();
+}
+
+function appendResolvedLogEntry(event) {
+  const container = document.getElementById('tab-disasters');
+  const logId = 'resolved-log-' + event.event_id;
+  if (document.getElementById(logId)) return;
+  const div = document.createElement('div');
+  div.id = logId;
+  div.className = 'card';
+  div.style.cssText = 'border-left:3px solid #3fb950;border-radius:0;opacity:0.7';
+  div.innerHTML = `
+    <div class="card-title" style="color:#3fb950;font-size:12px">
+      ✓ RIENTRATA — ${event.disaster_type.replace(/_/g,' ').toUpperCase()}
+      <span class="badge badge-sev${event.severity}" style="opacity:0.6">SEV ${event.severity}</span>
+    </div>
+    <div class="card-sub">${event.subject}</div>
+    <div class="card-sub" style="color:#484f58">${new Date(event.timestamp).toLocaleTimeString()}</div>
+  `;
+  container.appendChild(div);
+  // Auto-remove log entry after 30s
+  setTimeout(() => div.remove(), 30000);
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-ships').textContent       = Object.keys(ships).length;
+  document.getElementById('stat-orders').textContent      = totalOrders;
+  document.getElementById('stat-disasters').textContent   = disasters.length;
+  document.getElementById('stat-assignments').textContent = totalAssignments;
+}
+
+// ── WebSocket ─────────────────────────────────────────────────────────────────
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+
+    if (msg.type === 'snapshot') {
+      const d = msg.data; 
+      
+      // Carica i totali storici inviati dal server al momento della connessione
+      totalOrders = d.stats.total_orders || (d.orders ? d.orders.length : 0);
+      totalAssignments = d.stats.total_assignments || (d.assignments ? d.assignments.length : 0);
+      totalDisasters = d.stats.total_disasters || (d.disasters ? d.disasters.length : 0);
+      
+      // Ripopola lo stato locale
+      d.ships.forEach(s => { ships[s.ship_id] = s; s.last_seen = Date.now(); updateShipMarker(s); });
+      d.orders.forEach(o => orders.push(o));
+      d.disasters.forEach(dis => { disasters.push(dis); addDisasterCircle(dis); });
+      if (d.assignments) d.assignments.forEach(a => assignments.push(a));
+      
+      // Forza il render di tutte le tab e della mappa
+      renderFleet(); 
+      renderOrders(); 
+      renderDisasters(); 
+      renderAssignments(); 
+      updateStats();
+      return;
+    }
+
+    if (msg.type === 'ship_position') {
+      const s = msg.data;
+      s.last_seen = Date.now();
+      ships[s.ship_id] = s;
+      updateShipMarker(s);
+      updateShipCard(s);   
+    } else if (msg.type === 'cargo_order') {
+      totalOrders++; // Incrementa il totale
+      orders.unshift(msg.data);
+      if (orders.length > MAX_ORDERS) orders.pop();
+      renderOrders();
+    } else if (msg.type === 'route_assignment') {
+      totalAssignments++; // Incrementa il totale
+      assignments.unshift(msg.data);
+      if (assignments.length > MAX_ASSIGNMENTS) assignments.pop();
+      renderAssignments();
+    } else if (msg.type === 'disaster_event') {
+      totalDisasters++; // Incrementa il totale
+      disasters.unshift(msg.data);
+      if (disasters.length > MAX_DISASTERS) disasters.pop();
+      addDisasterCircle(msg.data);
+      renderDisasters();
+    } else if (msg.type === 'disaster_resolved') {
+      resolveDisaster(msg.data);
+    }else if (msg.type === 'spawn_proposal') {
+      showSpawnModal(msg.data);
+    } else if (msg.type === 'agent_activity') {
+      renderActivityItem(msg.data);
+    }
+    updateStats();
+  };
+
+  ws.onclose = () => setTimeout(connect, 3000);
+  ws.onerror = (err) => { ws.close(); };
+}
+
+connect();
+
+// ── Agent Activity functions ────────────────────────────────────────────
+const activityEvents = [];
+let activityPaused = false;
+const AGENT_COLORS = {
+  observer: '#22c55e',
+  coordinator: '#3b82f6', 
+  routing: '#eab308',
+  disaster: '#ef4444',
+  fleet: '#a855f7',
+  actuator: '#f97316',
+};
+
+function toggleActivity() {
+  activityPaused = !activityPaused;
+  document.querySelector('.activity-pause').textContent = activityPaused ? '▶ Play' : '⏸ Pausa';
+}
+
+// Aggiungi questa variabile in cima insieme alle altre di stato
+let currentProposal = null;
+
+// Funzione per mostrare il popup
+function showSpawnModal(proposal) {
+    if (document.getElementById('spawn-modal').style.display === 'flex') return; // Evita sovrapposizioni
+    
+    currentProposal = proposal;
+    
+    document.getElementById('modal-agent-reason').textContent = proposal.reason;
+    document.getElementById('modal-port').textContent = proposal.proposed_port;
+    document.getElementById('modal-cost').textContent = '$ ' + (proposal.estimated_cost_usd || 0).toLocaleString();
+    document.getElementById('modal-revenue').textContent = '$ ' + (proposal.estimated_revenue_usd || 0).toLocaleString();
+    document.getElementById('modal-roi-eval').textContent = proposal.roi_evaluation;
+    
+    document.getElementById('spawn-modal').style.display = 'flex';
+}
+
+// Funzione chiamata dai bottoni
+async function handleSpawnDecision(isApproved) {
+    if (!currentProposal) return;
+    
+    document.getElementById('spawn-modal').style.display = 'none';
+    
+    const payload = {
+        proposal_id: currentProposal.proposal_id,
+        approved: isApproved,
+        port: currentProposal.proposed_port,
+        reason: isApproved ? "Approvato" : "Rifiutato"
+    };
+    
+    try {
+        const response = await fetch('/api/spawn-approve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        console.log("Decisione inviata:", result);
+    } catch (e) {
+        console.error("Errore invio decisione:", e);
+    }
+    
+    currentProposal = null;
+}
+
+// Aggiunge un pannello fluttuante per la proposta
+function showSpawnModal(proposal) {
+    const container = document.getElementById('proposals-container');
+    const toast = document.createElement('div');
+    toast.className = 'proposal-toast';
+    toast.id = `toast-${proposal.proposal_id}`;
+    
+    const shipName = proposal.proposed_ship_name || 'Nave Default';
+    const cost = (proposal.estimated_cost_usd || 0).toLocaleString();
+    const rev = (proposal.estimated_revenue_usd || 0).toLocaleString();
+
+    toast.innerHTML = `
+        <div class="toast-header">🚨 Proposta: ${shipName}</div>
+        <div class="toast-body">
+            <b>Porto:</b> ${proposal.proposed_port} <br>
+            <b>Costo:</b> $${cost} | <b>Ricavo:</b> $${rev}<br>
+            <i style="color:#8b949e; margin-top:6px; display:block">${proposal.roi_evaluation}</i>
+        </div>
+        <div class="toast-actions">
+            <button class="btn btn-reject" style="flex:1" onclick="submitSpawnDecision('${proposal.proposal_id}', false, '${proposal.proposed_port}', '${shipName}')">Rifiuta</button>
+            <button class="btn btn-approve" style="flex:1" onclick="submitSpawnDecision('${proposal.proposal_id}', true, '${proposal.proposed_port}', '${shipName}')">Approva</button>
+        </div>
+        <div class="toast-progress"></div>
+    `;
+    container.appendChild(toast);
+
+    // Auto-Rifiuto dopo 30 secondi
+    setTimeout(() => {
+        if (document.body.contains(toast)) {
+            submitSpawnDecision(proposal.proposal_id, false, proposal.proposed_port, shipName, true);
+        }
+    }, 30000);
+}
+
+// Invia la decisione all'API e rimuove il toast
+async function submitSpawnDecision(proposalId, isApproved, port, shipName, isAutoReject = false) {
+    const toast = document.getElementById(`toast-${proposalId}`);
+    if (toast) {
+        toast.style.animation = 'slideOut 0.3s ease-in forwards';
+        setTimeout(() => toast.remove(), 300); // Rimuove dal DOM dopo l'animazione
+    }
+
+    const payload = {
+        proposal_id: proposalId,
+        approved: isApproved,
+        port: port,
+        ship_name: shipName,
+        reason: isAutoReject ? "Timeout 30s scaduto" : (isApproved ? "Approvato" : "Rifiutato da operatore")
+    };
+    
+    try {
+        await fetch('/api/spawn-approve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    } catch (e) {
+        console.error("Errore invio decisione:", e);
+    }
+}
+function renderActivityItem(event) {
+  if (activityPaused) return;
+  
+  activityEvents.unshift(event);
+  if (activityEvents.length > 50) activityEvents.pop();
+  
+  const list = document.getElementById('activity-list');
+  if (!list) return;
+  
+  const color = AGENT_COLORS[event.agent] || '#8b949e';
+  const time = event.timestamp ? event.timestamp.split('T')[1].split('.')[0] : '';
+  
+  let detailsHtml = '';
+  
+  if (event.details) {
+    // Se l'agente è il disaster agent, formattiamo il JSON per mostrare solo le ragioni umane
+    if (event.agent === 'crewai_disaster') {
+      try {
+        const parsed = JSON.parse(event.details);
+        if (parsed.decisions && Array.isArray(parsed.decisions)) {
+          const reasoningTexts = parsed.decisions.map(d => {
+            const shipId = d.affected_ship_id || 'Nave Sconosciuta';
+            const action = d.recommendation.toUpperCase();
+            return `<div style="margin-top: 4px; padding: 4px; background: #161b22; border-radius: 4px; border-left: 2px solid ${color};">
+                      <b style="color: #e6edf3;">[${action}] ${shipId}:</b><br>
+                      <span style="color: #c9d1d9;">${d.reason}</span>
+                    </div>`;
+          }).join('');
+          detailsHtml = `<div class="activity-details">${reasoningTexts}</div>`;
+        } else {
+          detailsHtml = `<span class="activity-details">${event.details}</span>`;
+        }
+      } catch (e) {
+        detailsHtml = `<span class="activity-details">${event.details}</span>`;
+      }
+    } else {
+      // Per gli altri agenti (come Fleet), manteniamo il comportamento originale
+      detailsHtml = `<span class="activity-details">${event.details}</span>`;
+    }
+  }
+  
+  const html = `
+    <div class="activity-item" style="border-left: 3px solid ${color}; align-items: start; flex-direction: column;">
+      <div style="display: flex; gap: 8px; width: 100%;">
+          <span class="activity-time" style="margin-top: 2px;">${time}</span>
+          <span class="activity-agent" style="color:${color}; margin-top: 2px;">${event.agent}</span>
+          <span class="activity-action" style="flex: 1; margin-top: 2px;">${event.action}</span>
+          <span class="activity-status ${event.status}" style="align-self: flex-start;">${event.status}</span>
+      </div>
+      ${detailsHtml}
+    </div>
+  `;
+  
+  list.insertAdjacentHTML('afterbegin', html);
+  
+  while (list.children.length > 50) {
+    list.removeChild(list.lastChild);
+  }
+}
+
+// NUOVO: Funzione per chiamare l'API di Stress Test
+async function stressTestFleet(count) {
+    try {
+        const res = await fetch(`/api/stress-test?count=${count}`, { method: 'POST' });
+        const data = await res.json();
+        console.log("Stress test response:", data);
+        // Effetto feedback visivo sul bottone
+        const btn = document.querySelector('button[onclick^="stressTestFleet"]');
+        const oldText = btn.textContent;
+        btn.textContent = "✓ Inviate!";
+        setTimeout(() => btn.textContent = oldText, 2000);
+    } catch (e) {
+        console.error("Errore stress test:", e);
+    }
+}
+
+// --- GARBAGE COLLECTOR DEL FRONTEND ---
+setInterval(() => {
+    const now = Date.now();
+    let statsChanged = false;
+    
+    for (const sid in ships) {
+        if (now - ships[sid].last_seen > 15000) { // Se muta da 15 secondi
+            console.log(`Rimuovo nave fantasma: ${sid}`);
+            
+            // 1. Rimuovi dalla Mappa (Marker e Traccia)
+            if (shipMarkers[sid]) {
+                shipMarkers[sid].marker.remove();
+                shipMarkers[sid].trail.remove();
+                delete shipMarkers[sid];
+            }
+            
+            // 2. Rimuovi dalla Sidebar
+            const card = document.getElementById('ship-card-' + sid);
+            if (card) card.remove();
+            
+            // 3. Rimuovi dalla memoria locale
+            delete ships[sid];
+            statsChanged = true;
+        }
+    }
+    
+    // Aggiorna il contatore se abbiamo rimosso navi
+    if (statsChanged) updateStats();
+}, 10000);
+</script>
+</body>
+</html>

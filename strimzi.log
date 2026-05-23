@@ -1,0 +1,642 @@
+removed directory '/tmp/hsperfdata_strimzi'
+Auto-detected KUBERNETES_SERVICE_DNS_DOMAIN: cluster.local
++ exec /usr/bin/tini -w -e 143 -- java -Dlog4j2.configurationFile=file:/opt/strimzi/custom-config/log4j2.properties -Dvertx.cacheDirBase=/tmp/vertx-cache -Djava.security.egd=file:/dev/./urandom -XX:+ExitOnOutOfMemoryError -XX:MinRAMPercentage=15 -XX:MaxRAMPercentage=20 -classpath :lib/io.strimzi.cluster-operator-0.43.0.jar:lib/io.strimzi.api-0.43.0.jar:lib/io.fabric8.kubernetes-model-apiextensions-6.13.3.jar:lib/io.strimzi.config-model-0.43.0.jar:lib/io.strimzi.operator-common-0.43.0.jar:lib/io.strimzi.crd-annotations-0.43.0.jar:lib/org.quartz-scheduler.quartz-2.3.2.jar:lib/org.eclipse.jetty.jetty-server-9.4.54.v20240208.jar:lib/org.eclipse.jetty.jetty-http-9.4.54.v20240208.jar:lib/org.eclipse.jetty.jetty-io-9.4.54.v20240208.jar:lib/javax.servlet.javax.servlet-api-3.1.0.jar:lib/io.fabric8.openshift-client-6.13.3.jar:lib/com.github.mifmif.generex-1.0.2.jar:lib/dk.brics.automaton.automaton-1.11-8.jar:lib/io.fabric8.openshift-client-api-6.13.3.jar:lib/io.fabric8.openshift-model-clusterautoscaling-6.13.3.jar:lib/io.fabric8.openshift-model-operator-6.13.3.jar:lib/io.fabric8.openshift-model-operatorhub-6.13.3.jar:lib/io.fabric8.openshift-model-machine-6.13.3.jar:lib/io.fabric8.openshift-model-whereabouts-6.13.3.jar:lib/io.fabric8.openshift-model-monitoring-6.13.3.jar:lib/io.fabric8.openshift-model-storageversionmigrator-6.13.3.jar:lib/io.fabric8.openshift-model-tuned-6.13.3.jar:lib/io.fabric8.openshift-model-console-6.13.3.jar:lib/io.fabric8.openshift-model-config-6.13.3.jar:lib/io.fabric8.openshift-model-machineconfig-6.13.3.jar:lib/io.fabric8.openshift-model-miscellaneous-6.13.3.jar:lib/io.fabric8.openshift-model-hive-6.13.3.jar:lib/io.fabric8.openshift-model-installer-6.13.3.jar:lib/io.fabric8.kubernetes-client-6.13.3.jar:lib/io.fabric8.kubernetes-httpclient-jdk-6.13.3.jar:lib/io.fabric8.kubernetes-client-api-6.13.3.jar:lib/io.fabric8.kubernetes-model-gatewayapi-6.13.3.jar:lib/io.fabric8.kubernetes-model-resource-6.13.3.jar:lib/io.fabric8.kubernetes-model-admissionregistration-6.13.3.jar:lib/io.fabric8.kubernetes-model-autoscaling-6.13.3.jar:lib/io.fabric8.kubernetes-model-batch-6.13.3.jar:lib/io.fabric8.kubernetes-model-certificates-6.13.3.jar:lib/io.fabric8.kubernetes-model-discovery-6.13.3.jar:lib/io.fabric8.kubernetes-model-extensions-6.13.3.jar:lib/io.fabric8.kubernetes-model-flowcontrol-6.13.3.jar:lib/io.fabric8.kubernetes-model-metrics-6.13.3.jar:lib/io.fabric8.kubernetes-model-scheduling-6.13.3.jar:lib/io.fabric8.kubernetes-model-node-6.13.3.jar:lib/org.slf4j.slf4j-api-1.7.36.jar:lib/org.snakeyaml.snakeyaml-engine-2.7.jar:lib/com.fasterxml.jackson.datatype.jackson-datatype-jsr310-2.16.2.jar:lib/io.fabric8.kubernetes-model-core-6.13.3.jar:lib/io.fabric8.kubernetes-model-common-6.13.3.jar:lib/io.fabric8.kubernetes-model-events-6.13.3.jar:lib/io.fabric8.kubernetes-model-policy-6.13.3.jar:lib/io.fabric8.kubernetes-model-rbac-6.13.3.jar:lib/io.fabric8.kubernetes-model-apps-6.13.3.jar:lib/io.fabric8.kubernetes-model-storageclass-6.13.3.jar:lib/io.fabric8.kubernetes-model-networking-6.13.3.jar:lib/io.fabric8.kubernetes-model-coordination-6.13.3.jar:lib/io.fabric8.openshift-model-6.13.3.jar:lib/io.fabric8.zjsonpatch-0.3.0.jar:lib/com.fasterxml.jackson.core.jackson-core-2.16.2.jar:lib/com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:lib/com.fasterxml.jackson.core.jackson-annotations-2.16.2.jar:lib/com.fasterxml.jackson.dataformat.jackson-dataformat-yaml-2.16.2.jar:lib/org.yaml.snakeyaml-2.2.jar:lib/io.vertx.vertx-core-4.5.9.jar:lib/io.netty.netty-common-4.1.111.Final.jar:lib/io.netty.netty-buffer-4.1.111.Final.jar:lib/io.netty.netty-handler-4.1.111.Final.jar:lib/io.netty.netty-handler-proxy-4.1.111.Final.jar:lib/io.netty.netty-codec-http-4.1.111.Final.jar:lib/io.netty.netty-codec-http2-4.1.111.Final.jar:lib/io.netty.netty-resolver-4.1.111.Final.jar:lib/io.netty.netty-resolver-dns-4.1.111.Final.jar:lib/io.netty.netty-codec-dns-4.1.111.Final.jar:lib/io.strimzi.certificate-manager-0.43.0.jar:lib/org.apache.logging.log4j.log4j-core-2.17.2.jar:lib/org.apache.logging.log4j.log4j-api-2.17.2.jar:lib/org.apache.logging.log4j.log4j-slf4j-impl-2.17.2.jar:lib/io.strimzi.kafka-oauth-server-0.15.0.jar:lib/io.strimzi.kafka-oauth-server-plain-0.15.0.jar:lib/io.strimzi.kafka-oauth-client-0.15.0.jar:lib/io.strimzi.kafka-oauth-common-0.15.0.jar:lib/com.nimbusds.nimbus-jose-jwt-9.37.2.jar:lib/com.github.stephenc.jcip.jcip-annotations-1.0-1.jar:lib/com.jayway.jsonpath.json-path-2.9.0.jar:lib/net.minidev.json-smart-2.5.0.jar:lib/net.minidev.accessors-smart-2.5.0.jar:lib/org.eclipse.jetty.jetty-util-9.4.54.v20240208.jar:lib/org.apache.kafka.kafka-clients-3.8.0.jar:lib/com.github.luben.zstd-jni-1.5.6-3.jar:lib/org.lz4.lz4-java-1.8.0.jar:lib/org.apache.kafka.kafka-server-common-3.8.0.jar:lib/com.yammer.metrics.metrics-core-2.2.0.jar:lib/net.sf.jopt-simple.jopt-simple-5.0.4.jar:lib/org.pcollections.pcollections-4.0.1.jar:lib/org.apache.zookeeper.zookeeper-3.8.4.jar:lib/org.apache.yetus.audience-annotations-0.12.0.jar:lib/commons-io.commons-io-2.11.0.jar:lib/org.apache.zookeeper.zookeeper-jute-3.8.4.jar:lib/io.netty.netty-transport-4.1.111.Final.jar:lib/io.netty.netty-transport-native-epoll-4.1.111.Final-linux-x86_64.jar:lib/io.netty.netty-transport-native-unix-common-4.1.111.Final.jar:lib/io.netty.netty-transport-classes-epoll-4.1.111.Final.jar:lib/io.netty.netty-transport-native-epoll-4.1.111.Final-linux-aarch_64.jar:lib/io.micrometer.micrometer-core-1.12.3.jar:lib/io.micrometer.micrometer-commons-1.12.3.jar:lib/io.micrometer.micrometer-observation-1.12.3.jar:lib/org.hdrhistogram.HdrHistogram-2.1.12.jar:lib/org.latencyutils.LatencyUtils-2.0.3.jar:lib/io.micrometer.micrometer-registry-prometheus-1.12.3.jar:lib/io.prometheus.simpleclient_common-0.16.0.jar:lib/io.prometheus.simpleclient-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_otel-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_common-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_otel_agent-0.16.0.jar:lib/io.vertx.vertx-micrometer-metrics-4.5.9.jar:lib/io.netty.netty-codec-4.1.111.Final.jar:lib/io.netty.netty-codec-socks-4.1.111.Final.jar io.strimzi.operator.cluster.Main
+2026-05-21 14:56:19 INFO  Main:60 - ClusterOperator 0.43.0 is starting
+2026-05-21 14:56:19 INFO  Util:196 - Using config:
+	PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+	container: oci
+	STRIMZI_DEFAULT_TOPIC_OPERATOR_IMAGE: quay.io/strimzi/operator:0.43.0
+	JAVA_OPTS:  -Dlog4j2.configurationFile=file:/opt/strimzi/custom-config/log4j2.properties -Dvertx.cacheDirBase=/tmp/vertx-cache -Djava.security.egd=file:/dev/./urandom  -XX:+ExitOnOutOfMemoryError -XX:MinRAMPercentage=15 -XX:MaxRAMPercentage=20
+	STRIMZI_HOME: /opt/strimzi
+	PWD: /opt/strimzi
+	STRIMZI_LEADER_ELECTION_IDENTITY: strimzi-cluster-operator-7cdb8fc67f-rj5xj
+	JAVA_MAIN: io.strimzi.operator.cluster.Main
+	KUBERNETES_PORT_443_TCP: tcp://10.96.0.1:443
+	STRIMZI_LEADER_ELECTION_ENABLED: true
+	STRIMZI_VERSION: 0.43.0
+	STRIMZI_DEFAULT_KANIKO_EXECUTOR_IMAGE: quay.io/strimzi/kaniko-executor:0.43.0
+	STRIMZI_NAMESPACE: kafka-infra
+	TINI_SHA256_S390X: 931b70a182af879ca249ae9de87ef68423121b38d235c78997fafc680ceab32d
+	STRIMZI_DEFAULT_MAVEN_BUILDER: quay.io/strimzi/maven-builder:0.43.0
+	STRIMZI_FEATURE_GATES: 
+	TINI_SHA256_AMD64: 93dcc18adc78c65a028a84799ecf8ad40c936fdfc5f2a57b1acda5a8117fa82c
+	KUBERNETES_SERVICE_DNS_DOMAIN: cluster.local
+	STRIMZI_LEADER_ELECTION_LEASE_NAME: strimzi-cluster-operator
+	KUBERNETES_SERVICE_PORT_HTTPS: 443
+	SHLVL: 0
+	STRIMZI_DEFAULT_KAFKA_BRIDGE_IMAGE: quay.io/strimzi/kafka-bridge:0.30.0
+	STRIMZI_KAFKA_MIRROR_MAKER_IMAGES: 3.7.0=quay.io/strimzi/kafka:0.43.0-kafka-3.7.0
+3.7.1=quay.io/strimzi/kafka:0.43.0-kafka-3.7.1
+3.8.0=quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+
+	KUBERNETES_PORT: tcp://10.96.0.1:443
+	JAVA_HOME: /usr/lib/jvm/jre-17
+	STRIMZI_FULL_RECONCILIATION_INTERVAL_MS: 120000
+	KUBERNETES_SERVICE_HOST: 10.96.0.1
+	JAVA_CLASSPATH: :lib/io.strimzi.cluster-operator-0.43.0.jar:lib/io.strimzi.api-0.43.0.jar:lib/io.fabric8.kubernetes-model-apiextensions-6.13.3.jar:lib/io.strimzi.config-model-0.43.0.jar:lib/io.strimzi.operator-common-0.43.0.jar:lib/io.strimzi.crd-annotations-0.43.0.jar:lib/org.quartz-scheduler.quartz-2.3.2.jar:lib/org.eclipse.jetty.jetty-server-9.4.54.v20240208.jar:lib/org.eclipse.jetty.jetty-http-9.4.54.v20240208.jar:lib/org.eclipse.jetty.jetty-io-9.4.54.v20240208.jar:lib/javax.servlet.javax.servlet-api-3.1.0.jar:lib/io.fabric8.openshift-client-6.13.3.jar:lib/com.github.mifmif.generex-1.0.2.jar:lib/dk.brics.automaton.automaton-1.11-8.jar:lib/io.fabric8.openshift-client-api-6.13.3.jar:lib/io.fabric8.openshift-model-clusterautoscaling-6.13.3.jar:lib/io.fabric8.openshift-model-operator-6.13.3.jar:lib/io.fabric8.openshift-model-operatorhub-6.13.3.jar:lib/io.fabric8.openshift-model-machine-6.13.3.jar:lib/io.fabric8.openshift-model-whereabouts-6.13.3.jar:lib/io.fabric8.openshift-model-monitoring-6.13.3.jar:lib/io.fabric8.openshift-model-storageversionmigrator-6.13.3.jar:lib/io.fabric8.openshift-model-tuned-6.13.3.jar:lib/io.fabric8.openshift-model-console-6.13.3.jar:lib/io.fabric8.openshift-model-config-6.13.3.jar:lib/io.fabric8.openshift-model-machineconfig-6.13.3.jar:lib/io.fabric8.openshift-model-miscellaneous-6.13.3.jar:lib/io.fabric8.openshift-model-hive-6.13.3.jar:lib/io.fabric8.openshift-model-installer-6.13.3.jar:lib/io.fabric8.kubernetes-client-6.13.3.jar:lib/io.fabric8.kubernetes-httpclient-jdk-6.13.3.jar:lib/io.fabric8.kubernetes-client-api-6.13.3.jar:lib/io.fabric8.kubernetes-model-gatewayapi-6.13.3.jar:lib/io.fabric8.kubernetes-model-resource-6.13.3.jar:lib/io.fabric8.kubernetes-model-admissionregistration-6.13.3.jar:lib/io.fabric8.kubernetes-model-autoscaling-6.13.3.jar:lib/io.fabric8.kubernetes-model-batch-6.13.3.jar:lib/io.fabric8.kubernetes-model-certificates-6.13.3.jar:lib/io.fabric8.kubernetes-model-discovery-6.13.3.jar:lib/io.fabric8.kubernetes-model-extensions-6.13.3.jar:lib/io.fabric8.kubernetes-model-flowcontrol-6.13.3.jar:lib/io.fabric8.kubernetes-model-metrics-6.13.3.jar:lib/io.fabric8.kubernetes-model-scheduling-6.13.3.jar:lib/io.fabric8.kubernetes-model-node-6.13.3.jar:lib/org.slf4j.slf4j-api-1.7.36.jar:lib/org.snakeyaml.snakeyaml-engine-2.7.jar:lib/com.fasterxml.jackson.datatype.jackson-datatype-jsr310-2.16.2.jar:lib/io.fabric8.kubernetes-model-core-6.13.3.jar:lib/io.fabric8.kubernetes-model-common-6.13.3.jar:lib/io.fabric8.kubernetes-model-events-6.13.3.jar:lib/io.fabric8.kubernetes-model-policy-6.13.3.jar:lib/io.fabric8.kubernetes-model-rbac-6.13.3.jar:lib/io.fabric8.kubernetes-model-apps-6.13.3.jar:lib/io.fabric8.kubernetes-model-storageclass-6.13.3.jar:lib/io.fabric8.kubernetes-model-networking-6.13.3.jar:lib/io.fabric8.kubernetes-model-coordination-6.13.3.jar:lib/io.fabric8.openshift-model-6.13.3.jar:lib/io.fabric8.zjsonpatch-0.3.0.jar:lib/com.fasterxml.jackson.core.jackson-core-2.16.2.jar:lib/com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:lib/com.fasterxml.jackson.core.jackson-annotations-2.16.2.jar:lib/com.fasterxml.jackson.dataformat.jackson-dataformat-yaml-2.16.2.jar:lib/org.yaml.snakeyaml-2.2.jar:lib/io.vertx.vertx-core-4.5.9.jar:lib/io.netty.netty-common-4.1.111.Final.jar:lib/io.netty.netty-buffer-4.1.111.Final.jar:lib/io.netty.netty-handler-4.1.111.Final.jar:lib/io.netty.netty-handler-proxy-4.1.111.Final.jar:lib/io.netty.netty-codec-http-4.1.111.Final.jar:lib/io.netty.netty-codec-http2-4.1.111.Final.jar:lib/io.netty.netty-resolver-4.1.111.Final.jar:lib/io.netty.netty-resolver-dns-4.1.111.Final.jar:lib/io.netty.netty-codec-dns-4.1.111.Final.jar:lib/io.strimzi.certificate-manager-0.43.0.jar:lib/org.apache.logging.log4j.log4j-core-2.17.2.jar:lib/org.apache.logging.log4j.log4j-api-2.17.2.jar:lib/org.apache.logging.log4j.log4j-slf4j-impl-2.17.2.jar:lib/io.strimzi.kafka-oauth-server-0.15.0.jar:lib/io.strimzi.kafka-oauth-server-plain-0.15.0.jar:lib/io.strimzi.kafka-oauth-client-0.15.0.jar:lib/io.strimzi.kafka-oauth-common-0.15.0.jar:lib/com.nimbusds.nimbus-jose-jwt-9.37.2.jar:lib/com.github.stephenc.jcip.jcip-annotations-1.0-1.jar:lib/com.jayway.jsonpath.json-path-2.9.0.jar:lib/net.minidev.json-smart-2.5.0.jar:lib/net.minidev.accessors-smart-2.5.0.jar:lib/org.eclipse.jetty.jetty-util-9.4.54.v20240208.jar:lib/org.apache.kafka.kafka-clients-3.8.0.jar:lib/com.github.luben.zstd-jni-1.5.6-3.jar:lib/org.lz4.lz4-java-1.8.0.jar:lib/org.apache.kafka.kafka-server-common-3.8.0.jar:lib/com.yammer.metrics.metrics-core-2.2.0.jar:lib/net.sf.jopt-simple.jopt-simple-5.0.4.jar:lib/org.pcollections.pcollections-4.0.1.jar:lib/org.apache.zookeeper.zookeeper-3.8.4.jar:lib/org.apache.yetus.audience-annotations-0.12.0.jar:lib/commons-io.commons-io-2.11.0.jar:lib/org.apache.zookeeper.zookeeper-jute-3.8.4.jar:lib/io.netty.netty-transport-4.1.111.Final.jar:lib/io.netty.netty-transport-native-epoll-4.1.111.Final-linux-x86_64.jar:lib/io.netty.netty-transport-native-unix-common-4.1.111.Final.jar:lib/io.netty.netty-transport-classes-epoll-4.1.111.Final.jar:lib/io.netty.netty-transport-native-epoll-4.1.111.Final-linux-aarch_64.jar:lib/io.micrometer.micrometer-core-1.12.3.jar:lib/io.micrometer.micrometer-commons-1.12.3.jar:lib/io.micrometer.micrometer-observation-1.12.3.jar:lib/org.hdrhistogram.HdrHistogram-2.1.12.jar:lib/org.latencyutils.LatencyUtils-2.0.3.jar:lib/io.micrometer.micrometer-registry-prometheus-1.12.3.jar:lib/io.prometheus.simpleclient_common-0.16.0.jar:lib/io.prometheus.simpleclient-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_otel-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_common-0.16.0.jar:lib/io.prometheus.simpleclient_tracer_otel_agent-0.16.0.jar:lib/io.vertx.vertx-micrometer-metrics-4.5.9.jar:lib/io.netty.netty-codec-4.1.111.Final.jar:lib/io.netty.netty-codec-socks-4.1.111.Final.jar
+	STRIMZI_DEFAULT_CRUISE_CONTROL_IMAGE: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+	TINI_VERSION: v0.19.0
+	STRIMZI_OPERATION_TIMEOUT_MS: 300000
+	KUBERNETES_PORT_443_TCP_ADDR: 10.96.0.1
+	STRIMZI_LEADER_ELECTION_LEASE_NAMESPACE: kafka-infra
+	STRIMZI_KAFKA_MIRROR_MAKER_2_IMAGES: 3.7.0=quay.io/strimzi/kafka:0.43.0-kafka-3.7.0
+3.7.1=quay.io/strimzi/kafka:0.43.0-kafka-3.7.1
+3.8.0=quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+
+	KUBERNETES_PORT_443_TCP_PROTO: tcp
+	STRIMZI_DEFAULT_USER_OPERATOR_IMAGE: quay.io/strimzi/operator:0.43.0
+	KUBERNETES_SERVICE_PORT: 443
+	STRIMZI_DEFAULT_KAFKA_EXPORTER_IMAGE: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+	TINI_SHA256_ARM64: 07952557df20bfd2a95f9bef198b445e006171969499a1d361bd9e6f8e5e0e81
+	STRIMZI_DEFAULT_KAFKA_INIT_IMAGE: quay.io/strimzi/operator:0.43.0
+	TINI_SHA256_PPC64LE: 3f658420974768e40810001a038c29d003728c5fe86da211cff5059e48cfdfde
+	HOSTNAME: strimzi-cluster-operator-7cdb8fc67f-rj5xj
+	STRIMZI_KAFKA_CONNECT_IMAGES: 3.7.0=quay.io/strimzi/kafka:0.43.0-kafka-3.7.0
+3.7.1=quay.io/strimzi/kafka:0.43.0-kafka-3.7.1
+3.8.0=quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+
+	STRIMZI_KAFKA_IMAGES: 3.7.0=quay.io/strimzi/kafka:0.43.0-kafka-3.7.0
+3.7.1=quay.io/strimzi/kafka:0.43.0-kafka-3.7.1
+3.8.0=quay.io/strimzi/kafka:0.43.0-kafka-3.8.0
+
+	KUBERNETES_PORT_443_TCP_PORT: 443
+	STRIMZI_OPERATOR_NAME: strimzi-cluster-operator-7cdb8fc67f-rj5xj
+	HOME: /home/strimzi
+	STRIMZI_OPERATOR_NAMESPACE: kafka-infra
+	MALLOC_ARENA_MAX: 2
+
+2026-05-21 14:56:20 INFO  Main:63 - Cluster Operator configuration is ClusterOperatorConfig{
+	namespaces='[kafka-infra]'
+	reconciliationIntervalMs=120000
+	operationTimeoutMs=300000
+	connectBuildTimeoutMs=300000
+	networkPolicyGeneration=true
+	versions='versions{3.7.0={proto: 3.7 msg: 3.7 kafka-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.0 connect-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.0 mirrormaker-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.0 mirrormaker2-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.0}, 3.7.1={proto: 3.7 msg: 3.7 kafka-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.1 connect-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.1 mirrormaker-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.1 mirrormaker2-image: quay.io/strimzi/kafka:0.43.0-kafka-3.7.1}, 3.8.0={proto: 3.8 msg: 3.8 kafka-image: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0 connect-image: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0 mirrormaker-image: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0 mirrormaker2-image: quay.io/strimzi/kafka:0.43.0-kafka-3.8.0}}'
+	imagePullPolicy='null'
+	imagePullSecrets='null'
+	operatorNamespace='kafka-infra'
+	operatorNamespaceLabels='null'
+	customResourceSelector='null'
+	featureGates='FeatureGates(ContinueReconciliationOnManualRollingUpdateFailure=false)'
+	zkAdminSessionTimeoutMs=10000
+	dnsCacheTtlSec=30
+	podSetReconciliationOnly=false
+	podSetControllerWorkQueueSize=1024
+	operatorName='strimzi-cluster-operator-7cdb8fc67f-rj5xj'
+	podSecurityProviderClass='io.strimzi.plugin.security.profiles.impl.BaselinePodSecurityProvider'
+	leaderElectionConfig='LeaderElectionConfig{leaseName='strimzi-cluster-operator', namespace='kafka-infra', identity='strimzi-cluster-operator-7cdb8fc67f-rj5xj', leaseDuration=PT15S, renewDeadline=PT10S, retryPeriod=PT2S}'}
+2026-05-21 14:56:20 INFO  Main:278 - Health and metrics server is ready on port 8080)
+2026-05-21 14:56:20 INFO  Main:242 - Waiting to become a leader
+2026-05-21 14:56:20 INFO  LeaderElectionManager:69 - Starting the Leader Elector
+2026-05-21 14:56:20 INFO  LeaderElectionManager:121 - The new leader is 
+2026-05-21 14:56:21 INFO  LeaderElectionManager:121 - The new leader is strimzi-cluster-operator-7cdb8fc67f-rj5xj
+2026-05-21 14:56:21 INFO  LeaderElectionManager:103 - Started being a leader
+2026-05-21 14:56:21 INFO  Main:224 - I'm the new leader
+2026-05-21 14:56:21 ERROR PlatformFeaturesAvailability:138 - Detection of Kubernetes version failed.
+io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.copyAsCause(KubernetesClientException.java:238) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.waitForResult(OperationSupport.java:507) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.handleResponse(OperationSupport.java:524) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.restCall(OperationSupport.java:711) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.BaseClient.getVersionInfo(BaseClient.java:323) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.KubernetesClientImpl.getKubernetesVersion(KubernetesClientImpl.java:641) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.strimzi.operator.cluster.PlatformFeaturesAvailability.lambda$getVersionInfoFromKubernetes$4(PlatformFeaturesAvailability.java:136) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.vertx.core.impl.ContextImpl.lambda$executeBlocking$0(ContextImpl.java:178) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:279) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextImpl.lambda$internalExecuteBlocking$2(ContextImpl.java:210) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.TaskQueue.run(TaskQueue.java:76) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) ~[?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) ~[?:?]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+Caused by: io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:129) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:122) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:261) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+Caused by: com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException: Unrecognized field "emulationMajor" (class io.fabric8.kubernetes.client.VersionInfo), not marked as ignorable (9 known properties: "goVersion", "gitTreeState", "platform", "minor", "gitVersion", "gitCommit", "buildDate", "compiler", "major"])
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 4, column: 22] (through reference chain: io.fabric8.kubernetes.client.VersionInfo["emulationMajor"])
+	at com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException.from(UnrecognizedPropertyException.java:61) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.DeserializationContext.handleUnknownProperty(DeserializationContext.java:1153) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.std.StdDeserializer.handleUnknownProperty(StdDeserializer.java:2224) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownProperty(BeanDeserializerBase.java:1793) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownVanilla(BeanDeserializerBase.java:1771) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.vanillaDeserialize(BeanDeserializer.java:316) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:177) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2125) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1501) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:257) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+2026-05-21 14:56:21 ERROR Main:114 - Failed to gather environment facts
+io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.copyAsCause(KubernetesClientException.java:238) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.waitForResult(OperationSupport.java:507) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.handleResponse(OperationSupport.java:524) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.restCall(OperationSupport.java:711) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.BaseClient.getVersionInfo(BaseClient.java:323) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.KubernetesClientImpl.getKubernetesVersion(KubernetesClientImpl.java:641) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.strimzi.operator.cluster.PlatformFeaturesAvailability.lambda$getVersionInfoFromKubernetes$4(PlatformFeaturesAvailability.java:136) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.vertx.core.impl.ContextImpl.lambda$executeBlocking$0(ContextImpl.java:178) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:279) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextImpl.lambda$internalExecuteBlocking$2(ContextImpl.java:210) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.TaskQueue.run(TaskQueue.java:76) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) ~[?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) ~[?:?]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+Caused by: io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:129) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:122) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:261) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+Caused by: com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException: Unrecognized field "emulationMajor" (class io.fabric8.kubernetes.client.VersionInfo), not marked as ignorable (9 known properties: "goVersion", "gitTreeState", "platform", "minor", "gitVersion", "gitCommit", "buildDate", "compiler", "major"])
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 4, column: 22] (through reference chain: io.fabric8.kubernetes.client.VersionInfo["emulationMajor"])
+	at com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException.from(UnrecognizedPropertyException.java:61) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.DeserializationContext.handleUnknownProperty(DeserializationContext.java:1153) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.std.StdDeserializer.handleUnknownProperty(StdDeserializer.java:2224) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownProperty(BeanDeserializerBase.java:1793) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownVanilla(BeanDeserializerBase.java:1771) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.vanillaDeserialize(BeanDeserializer.java:316) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:177) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2125) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1501) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:257) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+2026-05-21 14:56:21 ERROR Main:91 - Unable to start operator for 1 or more namespace
+io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.copyAsCause(KubernetesClientException.java:238) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.waitForResult(OperationSupport.java:507) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.handleResponse(OperationSupport.java:524) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.restCall(OperationSupport.java:711) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.BaseClient.getVersionInfo(BaseClient.java:323) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.impl.KubernetesClientImpl.getKubernetesVersion(KubernetesClientImpl.java:641) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at io.strimzi.operator.cluster.PlatformFeaturesAvailability.lambda$getVersionInfoFromKubernetes$4(PlatformFeaturesAvailability.java:136) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.vertx.core.impl.ContextImpl.lambda$executeBlocking$0(ContextImpl.java:178) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextInternal.dispatch(ContextInternal.java:279) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.ContextImpl.lambda$internalExecuteBlocking$2(ContextImpl.java:210) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.TaskQueue.run(TaskQueue.java:76) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) ~[?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) ~[?:?]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+Caused by: io.fabric8.kubernetes.client.KubernetesClientException: An error has occurred.
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:129) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:122) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:261) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+Caused by: com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException: Unrecognized field "emulationMajor" (class io.fabric8.kubernetes.client.VersionInfo), not marked as ignorable (9 known properties: "goVersion", "gitTreeState", "platform", "minor", "gitVersion", "gitCommit", "buildDate", "compiler", "major"])
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 4, column: 22] (through reference chain: io.fabric8.kubernetes.client.VersionInfo["emulationMajor"])
+	at com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException.from(UnrecognizedPropertyException.java:61) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.DeserializationContext.handleUnknownProperty(DeserializationContext.java:1153) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.std.StdDeserializer.handleUnknownProperty(StdDeserializer.java:2224) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownProperty(BeanDeserializerBase.java:1793) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializerBase.handleUnknownVanilla(BeanDeserializerBase.java:1771) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.vanillaDeserialize(BeanDeserializer.java:316) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:177) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader._bindAndClose(ObjectReader.java:2125) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at com.fasterxml.jackson.databind.ObjectReader.readValue(ObjectReader.java:1501) ~[com.fasterxml.jackson.core.jackson-databind-2.16.2.jar:2.16.2]
+	at io.fabric8.kubernetes.client.utils.KubernetesSerialization.unmarshal(KubernetesSerialization.java:257) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.lambda$handleResponse$0(OperationSupport.java:551) ~[io.fabric8.kubernetes-client-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.http.StandardHttpClient.lambda$completeOrCancel$10(StandardHttpClient.java:142) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2147) ~[?:?]
+	at io.fabric8.kubernetes.client.utils.AsyncUtils.lambda$retryWithExponentialBackoff$3(AsyncUtils.java:90) ~[io.fabric8.kubernetes-client-api-6.13.3.jar:?]
+	at java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614) ~[?:?]
+	at java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:844) ~[?:?]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?]
+	... 1 more
+2026-05-21 14:56:21 INFO  ShutdownHook:35 - Shutdown hook started
+2026-05-21 14:56:21 INFO  LeaderElectionManager:82 - Stopping the Leader Elector
+2026-05-21 14:56:21 INFO  LeaderElectionManager:121 - The new leader is 
+2026-05-21 14:56:21 INFO  LeaderElectionManager:112 - Stopped being a leader
+2026-05-21 14:56:21 INFO  Main:235 - Stopped being a leader during a shutdown
+2026-05-21 14:56:21 INFO  LeaderElectionManager:86 - Waiting for Leader Elector to stop
+2026-05-21 14:56:21 INFO  LeaderElectionManager:94 - Leader Elector stopped
+2026-05-21 14:56:21 INFO  ShutdownHook:60 - Shutting down Vert.x
+2026-05-21 14:56:23 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 2303 ms, time limit is 2000 ms
+2026-05-21 14:56:24 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 3304 ms, time limit is 2000 ms
+2026-05-21 14:56:25 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 4306 ms, time limit is 2000 ms
+2026-05-21 14:56:26 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 5311 ms, time limit is 2000 ms
+io.vertx.core.VertxException: Thread blocked
+	at java.lang.Object.wait(Native Method) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1313) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1381) ~[?:?]
+	at java.lang.ApplicationShutdownHooks.runHooks(ApplicationShutdownHooks.java:107) ~[?:?]
+	at java.lang.ApplicationShutdownHooks$1.run(ApplicationShutdownHooks.java:46) ~[?:?]
+	at java.lang.Shutdown.runHooks(Shutdown.java:130) ~[?:?]
+	at java.lang.Shutdown.exit(Shutdown.java:173) ~[?:?]
+	at java.lang.Runtime.exit(Runtime.java:115) ~[?:?]
+	at java.lang.System.exit(System.java:1864) ~[?:?]
+	at io.strimzi.operator.cluster.Main.lambda$main$4(Main.java:92) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$380/0x000000d001391118.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.Promise.fail(Promise.java:89) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.strimzi.operator.cluster.Main.lambda$createPlatformFeaturesAvailability$5(Main.java:115) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$593/0x000000d001436070.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase$$Lambda$601/0x000000d001433d40.run(Unknown Source) ~[?:?]
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[io.netty.netty-transport-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+2026-05-21 14:56:27 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 6313 ms, time limit is 2000 ms
+io.vertx.core.VertxException: Thread blocked
+	at java.lang.Object.wait(Native Method) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1313) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1381) ~[?:?]
+	at java.lang.ApplicationShutdownHooks.runHooks(ApplicationShutdownHooks.java:107) ~[?:?]
+	at java.lang.ApplicationShutdownHooks$1.run(ApplicationShutdownHooks.java:46) ~[?:?]
+	at java.lang.Shutdown.runHooks(Shutdown.java:130) ~[?:?]
+	at java.lang.Shutdown.exit(Shutdown.java:173) ~[?:?]
+	at java.lang.Runtime.exit(Runtime.java:115) ~[?:?]
+	at java.lang.System.exit(System.java:1864) ~[?:?]
+	at io.strimzi.operator.cluster.Main.lambda$main$4(Main.java:92) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$380/0x000000d001391118.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.Promise.fail(Promise.java:89) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.strimzi.operator.cluster.Main.lambda$createPlatformFeaturesAvailability$5(Main.java:115) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$593/0x000000d001436070.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase$$Lambda$601/0x000000d001433d40.run(Unknown Source) ~[?:?]
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[io.netty.netty-transport-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+2026-05-21 14:56:28 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 7315 ms, time limit is 2000 ms
+io.vertx.core.VertxException: Thread blocked
+	at java.lang.Object.wait(Native Method) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1313) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1381) ~[?:?]
+	at java.lang.ApplicationShutdownHooks.runHooks(ApplicationShutdownHooks.java:107) ~[?:?]
+	at java.lang.ApplicationShutdownHooks$1.run(ApplicationShutdownHooks.java:46) ~[?:?]
+	at java.lang.Shutdown.runHooks(Shutdown.java:130) ~[?:?]
+	at java.lang.Shutdown.exit(Shutdown.java:173) ~[?:?]
+	at java.lang.Runtime.exit(Runtime.java:115) ~[?:?]
+	at java.lang.System.exit(System.java:1864) ~[?:?]
+	at io.strimzi.operator.cluster.Main.lambda$main$4(Main.java:92) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$380/0x000000d001391118.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.Promise.fail(Promise.java:89) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.strimzi.operator.cluster.Main.lambda$createPlatformFeaturesAvailability$5(Main.java:115) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$593/0x000000d001436070.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase$$Lambda$601/0x000000d001433d40.run(Unknown Source) ~[?:?]
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[io.netty.netty-transport-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+2026-05-21 14:56:29 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 8315 ms, time limit is 2000 ms
+io.vertx.core.VertxException: Thread blocked
+	at java.lang.Object.wait(Native Method) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1313) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1381) ~[?:?]
+	at java.lang.ApplicationShutdownHooks.runHooks(ApplicationShutdownHooks.java:107) ~[?:?]
+	at java.lang.ApplicationShutdownHooks$1.run(ApplicationShutdownHooks.java:46) ~[?:?]
+	at java.lang.Shutdown.runHooks(Shutdown.java:130) ~[?:?]
+	at java.lang.Shutdown.exit(Shutdown.java:173) ~[?:?]
+	at java.lang.Runtime.exit(Runtime.java:115) ~[?:?]
+	at java.lang.System.exit(System.java:1864) ~[?:?]
+	at io.strimzi.operator.cluster.Main.lambda$main$4(Main.java:92) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$380/0x000000d001391118.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.Promise.fail(Promise.java:89) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.strimzi.operator.cluster.Main.lambda$createPlatformFeaturesAvailability$5(Main.java:115) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$593/0x000000d001436070.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase$$Lambda$601/0x000000d001433d40.run(Unknown Source) ~[?:?]
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[io.netty.netty-transport-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+2026-05-21 14:56:30 WARN  BlockedThreadChecker: - Thread Thread[vert.x-eventloop-thread-1,5,main] has been blocked for 9317 ms, time limit is 2000 ms
+io.vertx.core.VertxException: Thread blocked
+	at java.lang.Object.wait(Native Method) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1313) ~[?:?]
+	at java.lang.Thread.join(Thread.java:1381) ~[?:?]
+	at java.lang.ApplicationShutdownHooks.runHooks(ApplicationShutdownHooks.java:107) ~[?:?]
+	at java.lang.ApplicationShutdownHooks$1.run(ApplicationShutdownHooks.java:46) ~[?:?]
+	at java.lang.Shutdown.runHooks(Shutdown.java:130) ~[?:?]
+	at java.lang.Shutdown.exit(Shutdown.java:173) ~[?:?]
+	at java.lang.Runtime.exit(Runtime.java:115) ~[?:?]
+	at java.lang.System.exit(System.java:1864) ~[?:?]
+	at io.strimzi.operator.cluster.Main.lambda$main$4(Main.java:92) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$380/0x000000d001391118.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.Promise.fail(Promise.java:89) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.strimzi.operator.cluster.Main.lambda$createPlatformFeaturesAvailability$5(Main.java:115) ~[io.strimzi.cluster-operator-0.43.0.jar:0.43.0]
+	at io.strimzi.operator.cluster.Main$$Lambda$593/0x000000d001436070.handle(Unknown Source) ~[?:?]
+	at io.vertx.core.impl.future.FutureImpl$4.onFailure(FutureImpl.java:188) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.PromiseImpl.onFailure(PromiseImpl.java:54) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureImpl.tryFail(FutureImpl.java:278) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition$1.onFailure(Composition.java:66) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.emitFailure(FutureBase.java:81) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FailedFuture.addListener(FailedFuture.java:98) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.Composition.onFailure(Composition.java:55) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase.lambda$emitFailure$1(FutureBase.java:75) ~[io.vertx.vertx-core-4.5.9.jar:4.5.9]
+	at io.vertx.core.impl.future.FutureBase$$Lambda$601/0x000000d001433d40.run(Unknown Source) ~[?:?]
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:469) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[io.netty.netty-transport-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:994) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[io.netty.netty-common-4.1.111.Final.jar:4.1.111.Final]
+	at java.lang.Thread.run(Thread.java:840) ~[?:?]
+2026-05-21 14:56:31 ERROR ShutdownHook:73 - Timed out while waiting for Vert.x close
+2026-05-21 14:56:31 INFO  ShutdownHook:79 - Shutdown of Vert.x is complete
+2026-05-21 14:56:31 INFO  ShutdownHook:41 - Shutdown hook completed

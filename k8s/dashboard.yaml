@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: naval-dashboard
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: naval-dashboard
+  template:
+    metadata:
+      labels:
+        app: naval-dashboard
+    spec:
+      containers:
+        - name: dashboard
+          image: naval-dashboard:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080 # <-- Cambiata da 8050 a 8080
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: naval-dashboard-service
+  namespace: kafka-infra
+spec:
+  type: NodePort
+  selector:
+    app: naval-dashboard
+  ports:
+    - port: 8080       # <-- Cambiata da 8050 a 8080 (Porta del Service)
+      targetPort: 8080 # <-- Cambiata da 8050 a 8080 (Porta del Container)
+      nodePort: 30080  # <-- Cambiata opzionalmente a 30080 per coerenza

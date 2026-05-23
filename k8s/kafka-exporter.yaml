@@ -1,0 +1,23 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaExporter
+metadata:
+  name: kafka-exporter
+  namespace: kafka-infra
+  labels:
+    strimzi.io/cluster: marco-cluster
+spec:
+  topicRegex: ".*"
+  groupRegex: ".*"
+  # Se il cluster ha il listener TLS attivo, usa 9093
+  kafkaBootstrapServers: marco-cluster-kafka-bootstrap.kafka-infra.svc:9092
+  logging:
+    type: inline
+    loggers:
+      kafka.exporter: "INFO"
+  template:
+    pod:
+      metadata:
+        annotations:
+          prometheus.io/scrape: "true"
+          prometheus.io/port: "9404"
+          prometheus.io/path: "/metrics"

@@ -1,0 +1,77 @@
+# =======================================================
+# 1. FLEET SIMULATOR
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-fleet
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator-fleet
+  template:
+    metadata:
+      labels:
+        app: simulator-fleet
+    spec:
+      containers:
+        - name: simulator
+          image: naval-fleet-simulator:latest
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+---
+# =======================================================
+# 2. CARGO SIMULATOR
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-cargo
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator-cargo
+  template:
+    metadata:
+      labels:
+        app: simulator-cargo
+    spec:
+      containers:
+        - name: simulator
+          image: naval-cargo-simulator:latest
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
+---
+# =======================================================
+# 3. DISASTER SIMULATOR
+# =======================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-disaster
+  namespace: kafka-infra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator-disaster
+  template:
+    metadata:
+      labels:
+        app: simulator-disaster
+    spec:
+      containers:
+        - name: simulator
+          image: naval-disaster-simulator:latest
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: marco-env-config
